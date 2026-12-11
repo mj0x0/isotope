@@ -220,7 +220,10 @@ class Controller {
                 forceTile === false ||
                 (forceTile === undefined && !handler.wantsTiled)
             ) {
+                // untiled windows don't change the tree; rebuilding anyway
+                // makes every popup visibly jolt xwayland windows
                 driver.addWindowUntiled(window);
+                continue;
             } else if (
                 forceTile === true &&
                 tile != undefined &&
@@ -241,8 +244,15 @@ class Controller {
         }
         const ret = [];
         for (const display of displays) {
-            this.getDriver(display)?.removeWindow(window);
-            ret.push(display);
+            const driver = this.getDriver(display);
+            if (driver === undefined) {
+                continue;
+            }
+            const wasTiled = driver.isWindowTiled(window) === true;
+            driver.removeWindow(window);
+            if (wasTiled) {
+                ret.push(display);
+            }
         }
         this.windowHandlers.delete(window);
         return ret;
@@ -564,6 +574,16 @@ class Controller {
             case "floatWindow": {
                 if (this.windowExists(ev.window)) {
                     this.sizeFloatingWindow(ev.window);
+                }
+                return;
+            }
+            case "activateWindow": {
+                if (
+                    this.windowExists(ev.window) &&
+                    ev.window.fullScreen &&
+                    this.workspace.activeWindow !== ev.window
+                ) {
+                    this.workspace.activeWindow = ev.window;
                 }
                 return;
             }

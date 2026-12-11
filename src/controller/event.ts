@@ -173,10 +173,16 @@ interface FloatWindowEvent {
     window: Window;
 }
 
+interface ActivateWindowEvent {
+    t: "activateWindow";
+    window: Window;
+}
+
 export type PostEvent =
     | SetWindowPropertiesEvent
     | ToggleSettingsMenuEvent
-    | FloatWindowEvent;
+    | FloatWindowEvent
+    | ActivateWindowEvent;
 
 function eventsAreSame(ev1: GenericEvent, ev2: GenericEvent): boolean {
     if (ev1.t !== ev2.t) return false;

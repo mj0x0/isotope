@@ -81,6 +81,27 @@ export class WorkspaceHandler {
     }
 
     windowActivated(window: Window | null) {
+        const previous = this.currentActivated;
+        // kwin activates a brand-new window BEFORE windowAdded fires, so an
+        // activation for a not-yet-registered window is one just opening
+        if (
+            window !== null &&
+            !window.transient &&
+            ctrl().getWindowHandler(window) === undefined &&
+            !config().ignoreWindowClasses.test(window.resourceClass) &&
+            !config().ignoreWindowCaptions.test(window.caption) &&
+            previous !== null &&
+            previous !== window &&
+            ctrl().windowExists(previous) &&
+            previous.fullScreen &&
+            previous.output === window.output
+        ) {
+            // a window opening under a fullscreen window must not steal its
+            // focus - but hand it back from a clean stack, not from inside
+            // this activation signal (re-entrant flips break electron)
+            ctrl().queuePostEvent({ t: "activateWindow", window: previous });
+            return;
+        }
         ctrl().mouseFollowsFocus()?.windowActivated(window);
         // eventually we should move border setting entirely into the controller/driver
         this.previousActivated = this.currentActivated;
