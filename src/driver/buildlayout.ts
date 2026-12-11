@@ -78,6 +78,14 @@ function matchChildren(kwinTile: KwinTile, engineTile: EngineTile): void {
         kwinTile.tiles[kwinTile.tiles.length - 1].remove();
     }
     if (engineTile.children.length === 0) return;
+    // nothing to change - the squish-and-restore below moves every tile and
+    // visibly stretches xwayland windows on each rebuild
+    if (
+        kwinTile.tiles.length === engineTile.children.length &&
+        childrenMatch(kwinTile, engineTile)
+    ) {
+        return;
+    }
     // step 2
     for (let i = 0; i < kwinTile.tiles.length - 1; i += 1) {
         setChildMinSize(kwinTile, i);
@@ -132,18 +140,13 @@ function setChildMinSize(kwinTile: KwinTile, index: number) {
     console().debug("new dimensions", kwinChild.relativeGeometry);
 }
 
-function setChildRelativeSize(
+function childTargetGeometry(
     kwinTile: KwinTile,
     engineTile: EngineTile,
     index: number,
-): void {
-    console().debug("setChildRelativeSize on idx", index);
+) {
     const totalSize = engineTile.totalChildrenSize();
-    const kwinChild = kwinTile.tiles[index];
     const engineChild = engineTile.children[index];
-    console().debug("target size -", engineChild.size);
-    const oldGeom = kwinChild.relativeGeometry;
-    console().debug("previous dimensions -", oldGeom);
     // use parent dimensions here, fix it below
     const geom = qt().rect(
         kwinTile.relativeGeometry.x,
@@ -170,6 +173,34 @@ function setChildRelativeSize(
         previousChildrenSize *= kwinTile.relativeGeometry.height;
         geom.y += previousChildrenSize;
     }
+    return geom;
+}
+
+function childrenMatch(kwinTile: KwinTile, engineTile: EngineTile): boolean {
+    const eps = 0.001;
+    for (let i = 0; i < kwinTile.tiles.length; i += 1) {
+        const target = childTargetGeometry(kwinTile, engineTile, i);
+        const current = kwinTile.tiles[i].relativeGeometry;
+        if (
+            Math.abs(current.x - target.x) > eps ||
+            Math.abs(current.y - target.y) > eps ||
+            Math.abs(current.width - target.width) > eps ||
+            Math.abs(current.height - target.height) > eps
+        ) {
+            return false;
+        }
+    }
+    return true;
+}
+
+function setChildRelativeSize(
+    kwinTile: KwinTile,
+    engineTile: EngineTile,
+    index: number,
+): void {
+    console().debug("setChildRelativeSize on idx", index);
+    const kwinChild = kwinTile.tiles[index];
+    const geom = childTargetGeometry(kwinTile, engineTile, index);
     console().debug("target dimensions -", geom);
     kwinChild.relativeGeometry = geom;
     /*
