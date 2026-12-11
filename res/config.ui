@@ -176,6 +176,23 @@
          <string>Engine</string>
         </attribute>
         <layout class="QGridLayout" name="gridLayout_4">
+         <item row="3" column="0">
+          <widget class="QLabel" name="engineForDesktopsLabel">
+           <property name="text">
+            <string>Engines per Desktop</string>
+           </property>
+           <property name="toolTip">
+            <string>1:half, 3:threecolumn, web:pager — number matches the desktop position, anything else its name</string>
+           </property>
+          </widget>
+         </item>
+         <item row="3" column="1">
+          <widget class="QLineEdit" name="kcfg_EngineForDesktops">
+           <property name="toolTip">
+            <string>1:half, 3:threecolumn, web:pager — number matches the desktop position, anything else its name</string>
+           </property>
+          </widget>
+         </item>
          <item row="1" column="1">
           <widget class="QComboBox" name="kcfg_DefaultEngine">
            <item>

@@ -84,8 +84,9 @@ export class Driver {
         return !this.untiledWindows.has(kwinWindow);
     }
 
-    resetTilingEngine(): void {
-        const defaultEngine = config().defaultEngine;
+    resetTilingEngine(
+        defaultEngine: TilingEngineType = config().defaultEngine,
+    ): void {
         const defaultSettings = getConfigEngineSettings(defaultEngine);
         if (this.tilingEngine.engineType !== defaultEngine) {
             this.setEngineType(defaultEngine, defaultSettings);

@@ -457,7 +457,9 @@ class Controller {
                     "adding driver for display",
                     display.toString(),
                 );
-                const driver = new Driver(config().defaultEngine);
+                const driver = new Driver(
+                    config().engineForDesktop(display.desktop),
+                );
                 this.drivers.set(id, driver);
                 this.dbusHandler?.getSettings(display);
                 ret.push(display);
@@ -543,7 +545,7 @@ class Controller {
         }
         const oldEngine = driver.getEngineType();
         const oldSettings = JSON.stringify(driver.getEngineSettings());
-        driver.resetTilingEngine();
+        driver.resetTilingEngine(config().engineForDesktop(display.desktop));
         // reset dbus handler regardless of if anything changes
         this.dbusHandler?.resetSettings(display);
         const engine = driver.getEngineType();

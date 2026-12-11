@@ -1,4 +1,5 @@
 import { KWin } from "kwin-api/qml";
+import { VirtualDesktop } from "kwin-api";
 import {
     BTreeInsertionStyle,
     PillarsInsertionStyle,
@@ -52,6 +53,8 @@ export class Config {
     readonly logLevel: LogLevel;
 
     readonly defaultEngine: TilingEngineType;
+    private readonly enginesByDesktopName: Map<string, TilingEngineType>;
+    private readonly enginesByDesktopNumber: Map<number, TilingEngineType>;
 
     readonly btreeSettings: object;
     readonly halfSettings: object;
@@ -93,6 +96,11 @@ export class Config {
         this.logLevel = rc("LogLevel", LogLevel.Warn);
 
         this.defaultEngine = rc("DefaultEngine", TilingEngineType.BTree);
+        const engineForDesktops = parseEngineForDesktops(
+            rc("EngineForDesktops", ""),
+        );
+        this.enginesByDesktopName = engineForDesktops.byName;
+        this.enginesByDesktopNumber = engineForDesktops.byNumber;
         this.btreeSettings = {
             swapInsertSide: rc("BTreeSwapInsertSide", false),
             rotateLayout: rc("BTreeRotateLayout", false),
@@ -178,6 +186,14 @@ export class Config {
         this.dragRetilePoint = rc("DragRetilePoint", DragRetilePoint.Mouse);
     }
 
+    engineForDesktop(desktop: VirtualDesktop): TilingEngineType {
+        return (
+            this.enginesByDesktopName.get(desktop.name.trim().toLowerCase()) ??
+            this.enginesByDesktopNumber.get(desktop.x11DesktopNumber) ??
+            this.defaultEngine
+        );
+    }
+
     windowRuleFor(
         resourceClass: string,
         caption: string,
@@ -193,6 +209,53 @@ export class Config {
         }
         return undefined;
     }
+}
+
+const engineNames: Record<string, TilingEngineType> = {
+    btree: TilingEngineType.BTree,
+    binarytree: TilingEngineType.BTree,
+    half: TilingEngineType.Half,
+    threecolumn: TilingEngineType.ThreeColumn,
+    pillars: TilingEngineType.Pillars,
+    pager: TilingEngineType.Pager,
+    kwin: TilingEngineType.KWin,
+};
+
+// "1:half, web:pager" - numbers match x11DesktopNumber, anything else the
+// desktop name; names win when both match
+function parseEngineForDesktops(raw: string): {
+    byName: Map<string, TilingEngineType>;
+    byNumber: Map<number, TilingEngineType>;
+} {
+    const byName = new Map<string, TilingEngineType>();
+    const byNumber = new Map<number, TilingEngineType>();
+    for (const token of raw.split(",")) {
+        const sep = token.lastIndexOf(":");
+        if (sep === -1) {
+            continue;
+        }
+        const key = token.slice(0, sep).trim();
+        const engineKey = token
+            .slice(sep + 1)
+            .trim()
+            .toLowerCase();
+        let engine: TilingEngineType | undefined = engineNames[engineKey];
+        if (engine === undefined && /^\d+$/.test(engineKey)) {
+            const n = parseInt(engineKey);
+            if (n < TilingEngineType._Loop) {
+                engine = n;
+            }
+        }
+        if (engine === undefined || key.length === 0) {
+            continue;
+        }
+        if (/^\d+$/.test(key)) {
+            byNumber.set(parseInt(key), engine);
+        } else {
+            byName.set(key.toLowerCase(), engine);
+        }
+    }
+    return { byName, byNumber };
 }
 
 function parseWindowRules(raw: string, rawRegex: boolean): WindowRule[] {
