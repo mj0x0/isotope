@@ -85,11 +85,20 @@ PlasmaCore.Dialog {
             text: "Engine:";
         }
         PC3.ComboBox {
-            model: ["Binary Tree", "Half", "Three Column", "Pillars", "Pager"];
-            currentIndex: root.engineType;
+            textRole: "text";
+            valueRole: "value";
+            model: [
+                { text: "Binary Tree", value: 0 },
+                { text: "Half", value: 1 },
+                { text: "Three Column", value: 2 },
+                { text: "Pillars", value: 3 },
+                { text: "Pager", value: 4 },
+                { text: "Scrolling", value: 6 },
+            ];
+            currentIndex: indexOfValue(root.engineType);
             popup.y: height;
             onActivated: (idx) => {
-                root.engineType = idx;
+                root.engineType = model[idx].value;
                 root.saveEngineTypeFn();
             }
         }
@@ -190,6 +199,21 @@ PlasmaCore.Dialog {
             value: root.engineSettings.pageWidth * 100 ?? 15;
             onValueModified: {
                 root.engineSettings.pageWidth = this.value / 100;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("columnWidth");
+            text: "Column Width %:";
+        }
+        PC3.SpinBox {
+            visible: root.hasProp("columnWidth");
+            from: 20;
+            to: 100;
+            value: root.engineSettings.columnWidth * 100 ?? 50;
+            onValueModified: {
+                root.engineSettings.columnWidth = this.value / 100;
                 root.saveSettingsFn();
             }
         }

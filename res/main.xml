@@ -38,6 +38,7 @@
         <entry name="PillarsInsertInActive" type="bool"><default>false</default></entry>
 
         <entry name="PagerPageWidth" type="double"><default>0.15</default></entry>
+        <entry name="ScrollingColumnWidth" type="double"><default>0.5</default></entry>
         <entry name="PagerSwapInsertSide" type="bool"><default>false</default></entry>
         <entry name="PagerRotateLayout" type="bool"><default>false</default></entry>
 

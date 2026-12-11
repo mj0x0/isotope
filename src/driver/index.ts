@@ -10,7 +10,7 @@ import {
     TilingEngineType,
 } from "../engine";
 import { buildLayout } from "./buildlayout";
-import { config, console, controller as ctrl } from "../controller";
+import { config, console, controller as ctrl, qt } from "../controller";
 import { Direction } from "../util";
 import { Borders, UltrawidePosition } from "../controller/config";
 import { updateTiles } from "./updatetiles";
@@ -171,6 +171,42 @@ export class Driver {
                 if (kwinWindow.tile !== kwinTile) kwinTile.manage(kwinWindow);
                 //setWindowSize(kwinWindow, kwinTile);
                 tiledWindows.add(kwinWindow);
+            }
+        }
+        // park windows the engine scrolled off screen instead of untiling
+        // them - just past the virtual screen edge, where kwin draws nothing
+        const offscreen = this.tilingEngine.offscreenWindows();
+        if (offscreen.length > 0) {
+            const screen = ctrl().virtualScreenGeometry();
+            const parkX = screen.x + screen.width + 300;
+            for (const engineWindow of offscreen) {
+                const kwinWindow = invertedWindowMap.get(engineWindow);
+                if (kwinWindow === undefined) {
+                    continue;
+                }
+                this.untiledWindows.delete(kwinWindow);
+                tiledWindows.add(kwinWindow);
+                if (
+                    kwinWindow.fullScreen ||
+                    ctrl().isWindowMaximized(kwinWindow)
+                ) {
+                    continue;
+                }
+                if (
+                    kwinWindow.tile != null &&
+                    this.tileMap.has(kwinWindow.tile)
+                ) {
+                    kwinWindow.tile.unmanage(kwinWindow);
+                }
+                const geo = kwinWindow.frameGeometry;
+                if (geo.x < parkX) {
+                    kwinWindow.frameGeometry = qt().rect(
+                        parkX,
+                        screen.y,
+                        geo.width,
+                        geo.height,
+                    );
+                }
             }
         }
         // untile windows that aren't tiled
@@ -381,6 +417,8 @@ function getConfigEngineSettings(engineType: TilingEngineType): object {
         case TilingEngineType.KWin:
             // no settings for kwin
             return {};
+        case TilingEngineType.Scrolling:
+            return config().scrollingSettings;
         default:
             console().error("engine type", engineType, "is invalid");
             return {};

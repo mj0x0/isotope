@@ -49,6 +49,11 @@ export interface TilingEngineInterface {
      * @param rootTile Root tile given by most recent call to buildLayout()
      */
     updateTiles(rootTile: Tile): void;
+    /**
+     * Windows the engine keeps out of the current layout on purpose; the
+     * driver parks them off screen instead of untiling them (optional)
+     */
+    offscreenWindows?(): Window[];
 }
 
 export class Window {

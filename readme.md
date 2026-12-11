@@ -36,6 +36,9 @@ This fork ([mj0x0/polonium](https://github.com/mj0x0/polonium)) adds, on top of 
 - **Size memory** — windows you resize keep their size through retiles instead of snapping back to half-splits
 - **Rotate Layout** — a `Polonium: Rotate Layout` shortcut (unbound by default)
 - **Configurable tile gap** (`TileGap`) and default floating window size
+- **Scrolling layout** — a niri-style strip of columns (the `Scrolling` engine); focus scrolls the strip, off-screen windows wait past the screen edge
+- **Per-desktop engines** — `EngineForDesktops`, e.g. `1:half, web:pager` (number = desktop position, anything else its name)
+- **Window rules** — `WindowRules` one-line JSON, per-app float and floating size, e.g. `[{"class": "vesktop", "float": true, "size": "1200x800"}]`
 
 ## x11
 

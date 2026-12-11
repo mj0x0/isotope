@@ -29,6 +29,7 @@ export interface Shortcuts {
     setEnginePillars(): ShortcutHandler;
     setEnginePager(): ShortcutHandler;
     setEngineKWin(): ShortcutHandler;
+    setEngineScrolling(): ShortcutHandler;
 
     activateAbove(): ShortcutHandler;
     activateBelow(): ShortcutHandler;

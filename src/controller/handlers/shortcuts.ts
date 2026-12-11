@@ -47,6 +47,11 @@ export class ShortcutsHandler {
             .activated.connect(
                 this.setEngineType.bind(this, TilingEngineType.KWin),
             );
+        this.shortcuts
+            .setEngineScrolling()
+            .activated.connect(
+                this.setEngineType.bind(this, TilingEngineType.Scrolling),
+            );
 
         this.shortcuts
             .activateBelow()

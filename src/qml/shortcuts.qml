@@ -78,6 +78,17 @@ Item {
         sequence: "";
     }
 
+    function setEngineScrolling() {
+        return setEngineScrollingObj;
+    }
+    ShortcutHandler {
+        id: setEngineScrollingObj;
+
+        name: "PoloniumSetEngineScrolling";
+        text: "Polonium: Use Scrolling Engine";
+        sequence: "";
+    }
+
     function activateAbove() {
         return activateAboveObj;
     }

@@ -20,7 +20,7 @@ import {
 import { Direction, directionFromPoint, Queue } from "../util";
 import { Console } from "./console";
 import { Driver } from "../driver";
-import { QPoint, QTimer, Qt } from "kwin-api/qt";
+import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
 import { Config } from "./config";
 import { TilingEngineType } from "../engine";
 
@@ -774,6 +774,10 @@ class Controller {
 
     getEngineSettings(display: Display): object | undefined {
         return this.drivers.get(display.toSymbol())?.getEngineSettings();
+    }
+
+    virtualScreenGeometry(): QRect {
+        return this.workspace.virtualScreenGeometry;
     }
 
     // kwin exposes maximize state only through signals, so the handler's

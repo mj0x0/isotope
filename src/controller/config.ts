@@ -61,6 +61,7 @@ export class Config {
     readonly threeColumnSettings: object;
     readonly pillarSettings: object;
     readonly pagerSettings: object;
+    readonly scrollingSettings: object;
 
     readonly borders: Borders;
     readonly tiledWindowsBelow: boolean;
@@ -137,6 +138,9 @@ export class Config {
             pageWidth: rc("PagerPageWidth", 0.15),
             swapInsertSide: rc("PagerSwapInsertSide", false),
             rotateLayout: rc("PagerRotateLayout", false),
+        };
+        this.scrollingSettings = {
+            columnWidth: rc("ScrollingColumnWidth", 0.5),
         };
 
         this.ultrawideSingleWindow = rc("UltrawideSingleWindow", false);
