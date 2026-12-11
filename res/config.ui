@@ -1179,6 +1179,23 @@
          <item row="5" column="2">
           <widget class="QLineEdit" name="kcfg_UntileWindowCaptions"/>
          </item>
+         <item row="6" column="0">
+          <widget class="QLabel" name="windowRulesLabel">
+           <property name="text">
+            <string>Window Rules (JSON)</string>
+           </property>
+           <property name="toolTip">
+            <string>[{"class": "vesktop", "float": true, "size": "1200x800"}]</string>
+           </property>
+          </widget>
+         </item>
+         <item row="6" column="2">
+          <widget class="QLineEdit" name="kcfg_WindowRules">
+           <property name="toolTip">
+            <string>[{"class": "vesktop", "float": true, "size": "1200x800"}]</string>
+           </property>
+          </widget>
+         </item>
          <item row="0" column="0" colspan="3">
           <widget class="QLabel" name="regexInfoLabel">
            <property name="sizePolicy">

@@ -1,7 +1,7 @@
 import { Window, MaximizeMode, Tile } from "kwin-api";
 import { config, console, controller as ctrl, qt, TileSizes } from "..";
 import { Workspace } from "kwin-api/qml";
-import { DragPolicy, DragRetilePoint } from "../config";
+import { DragPolicy, DragRetilePoint, WindowRule } from "../config";
 import { Display } from "../event";
 import { QPoint } from "kwin-api/qt";
 import { directionFromPoint } from "../../util";
@@ -18,6 +18,7 @@ export class WindowHandler {
     wantsTiled: boolean;
     maximized: boolean;
     wasTiledBeforeMove: boolean = false;
+    readonly rule: WindowRule | undefined;
     resizeSnapshot: TileSizes | null = null;
     tiledPoint: [number, number] | null = null;
 
@@ -27,6 +28,10 @@ export class WindowHandler {
         this.window = window;
         this.workspace = workspace;
 
+        this.rule = config().windowRuleFor(
+            window.resourceClass,
+            window.caption,
+        );
         this.wantsTiled = this.startTiled();
         // we dont know if it is false but it probably is
         this.maximized = false;
@@ -57,10 +62,19 @@ export class WindowHandler {
     }
 
     startTiled(): boolean {
+        if (this.window.specialWindow) {
+            return false;
+        }
+        if (this.rule?.float === true) {
+            return false;
+        }
+        // an explicit tile rule outranks the popup check and untile lists
+        if (this.rule?.float === false) {
+            return this.canBeTiled();
+        }
         if (
-            this.window.specialWindow ||
-            (!config().tilePopups &&
-                (this.window.popupWindow || this.window.transient))
+            !config().tilePopups &&
+            (this.window.popupWindow || this.window.transient)
         ) {
             return false;
         }

@@ -235,6 +235,14 @@ class Controller {
             }
             ret.push(display);
         }
+        // rule-floated windows get their rule placement on open, not only
+        // when untiled later
+        if (
+            !handler.wantsTiled &&
+            (handler.rule?.float === true || handler.rule?.size !== undefined)
+        ) {
+            this.postEventQueue.push({ t: "floatWindow", window: window });
+        }
         return ret;
     }
     private evDeleteWindow(window: Window, displays: Display[]): Display[] {
@@ -683,9 +691,11 @@ class Controller {
     }
     // centred in the work area; skipped for drags and maximize/fullscreen/minimize untiles
     private sizeFloatingWindow(window: Window): void {
-        const width = config().floatingWindowWidth;
-        const height = config().floatingWindowHeight;
         const handler = this.windowHandlers.get(window);
+        const width =
+            handler?.rule?.size?.width ?? config().floatingWindowWidth;
+        const height =
+            handler?.rule?.size?.height ?? config().floatingWindowHeight;
         if (
             width <= 0 ||
             height <= 0 ||

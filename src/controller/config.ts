@@ -5,6 +5,13 @@ import {
     TilingEngineType,
 } from "../engine";
 
+export interface WindowRule {
+    class?: RegExp;
+    caption?: RegExp;
+    float?: boolean;
+    size?: { width: number; height: number };
+}
+
 export enum LogLevel {
     Error = 0,
     Warn,
@@ -70,6 +77,7 @@ export class Config {
     readonly ignoreWindowCaptions: RegExp;
     readonly untileWindowClasses: RegExp;
     readonly untileWindowCaptions: RegExp;
+    readonly windowRules: WindowRule[];
     readonly tilePopups: boolean;
 
     constructor(kwinApi: KWin) {
@@ -149,12 +157,19 @@ export class Config {
         this.ignoreWindowCaptions = new RegExp(ignoreWindowCaptions);
         this.untileWindowClasses = new RegExp(untileWindowClasses);
         this.untileWindowCaptions = new RegExp(untileWindowCaptions);
+        this.windowRules = parseWindowRules(
+            rc("WindowRules", "[]"),
+            this.rawRegex,
+        );
 
         this.borders = rc("Borders", Borders.All);
         this.tiledWindowsBelow = rc("TiledWindowsBelow", true);
         this.mouseFollowsFocus = rc("MouseFollowsFocus", false);
         this.mouseFollowsFocusDelay = rc("MouseFollowsFocusDelay", 50);
-        this.mouseFollowsFocusIgnoreEffects = rc("MouseFollowsFocusIgnoreEffects", "betteroverview")
+        this.mouseFollowsFocusIgnoreEffects = rc(
+            "MouseFollowsFocusIgnoreEffects",
+            "betteroverview",
+        )
             .split(",")
             .map((x: string) => x.trim())
             .filter(Boolean);
@@ -162,6 +177,73 @@ export class Config {
         this.windowDragPolicy = rc("WindowDragPolicy", DragPolicy.Tiled);
         this.dragRetilePoint = rc("DragRetilePoint", DragRetilePoint.Mouse);
     }
+
+    windowRuleFor(
+        resourceClass: string,
+        caption: string,
+    ): WindowRule | undefined {
+        for (const rule of this.windowRules) {
+            if (rule.class !== undefined && !rule.class.test(resourceClass)) {
+                continue;
+            }
+            if (rule.caption !== undefined && !rule.caption.test(caption)) {
+                continue;
+            }
+            return rule;
+        }
+        return undefined;
+    }
+}
+
+function parseWindowRules(raw: string, rawRegex: boolean): WindowRule[] {
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(raw);
+    } catch (e) {
+        return [];
+    }
+    if (!Array.isArray(parsed)) {
+        return [];
+    }
+    const rules: WindowRule[] = [];
+    for (const entry of parsed) {
+        if (entry === null || typeof entry !== "object") {
+            continue;
+        }
+        const e = entry as Record<string, unknown>;
+        const rule: WindowRule = {};
+        try {
+            if (typeof e["class"] === "string") {
+                rule.class = new RegExp(
+                    rawRegex ? e["class"] : "^(?:" + e["class"] + ")$",
+                );
+            }
+            if (typeof e["caption"] === "string") {
+                rule.caption = new RegExp(
+                    rawRegex ? e["caption"] : "^(?:" + e["caption"] + ")$",
+                );
+            }
+        } catch (err) {
+            continue;
+        }
+        if (rule.class === undefined && rule.caption === undefined) {
+            continue;
+        }
+        if (typeof e["float"] === "boolean") {
+            rule.float = e["float"];
+        }
+        if (typeof e["size"] === "string") {
+            const m = e["size"].match(/^(\d+)x(\d+)$/);
+            if (m !== null) {
+                rule.size = {
+                    width: parseInt(m[1]),
+                    height: parseInt(m[2]),
+                };
+            }
+        }
+        rules.push(rule);
+    }
+    return rules;
 }
 
 function commaRegex(str: string): string {

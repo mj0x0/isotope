@@ -45,6 +45,7 @@
         <entry name="IgnoreWindowCaptions" type="string"><default></default></entry>
         <entry name="UntileWindowClasses" type="string"><default></default></entry>
         <entry name="UntileWindowCaptions" type="string"><default></default></entry>
+        <entry name="WindowRules" type="string"><default>[]</default></entry>
         <entry name="TilePopups" type="bool"><default>false</default></entry>
 
         <entry name="Borders" type="int"><default>4</default></entry>
