@@ -73,6 +73,28 @@ class Controller {
         this.updateDrivers();
     }
 
+    // adopt windows that already exist, so a mid-session (re)load does not
+    // orphan everything that was open. runs after initialization because
+    // windowAdded reaches back through ctrl()
+    adoptExistingWindows() {
+        for (const window of this.workspace.stackingOrder) {
+            this.workspaceHandler.windowAdded(window);
+        }
+    }
+
+    configReloaded() {
+        this.eventTimer.interval = config().rebuildDelay;
+        this.mffHandler?.dispose();
+        this.mffHandler = config().mouseFollowsFocus
+            ? new MouseFollowsFocusHandler(
+                  this.workspace,
+                  this.qmlObjects.mffTimer,
+                  this.qmlObjects.dbus,
+              )
+            : null;
+        this.queueEvent({ t: "rebuildDisplays" });
+    }
+
     queueEvent(ev: Event, forcePush: boolean = false) {
         // dont add events if processing because processing itself causes a lot of signals to trigger
         if (this.processingEvents && !forcePush) return;
@@ -813,6 +835,14 @@ export function initializeController(qmlApi: QmlApi, qmlObjects: QmlObjects) {
     qtObject = qmlApi.qt;
     console().debug("config -", JSON.stringify(config()));
     controllerObj = new Controller(qmlApi, qmlObjects);
+    controllerObj.adoptExistingWindows();
+    // kwin re-reads script config on reconfigure, so a plain
+    // `qdbus6 org.kde.KWin /KWin reconfigure` applies changes live
+    qmlApi.options.configChanged.connect(() => {
+        configObj = new Config(qmlApi.kwin);
+        console().log("configuration reloaded");
+        controllerObj.configReloaded();
+    });
     console().log("controller initialized. Welcome to Polonium!");
 }
 

@@ -18,6 +18,7 @@ export class MouseFollowsFocusHandler {
     private workspace: Workspace;
     private timer: QTimer;
     private dbus: DBus;
+    private warpBound: () => void;
     // last window activated with the cursor elsewhere - a keyboard focus
     // change the warp may need to defend from focus-follows-mouse
     private target: Window | null = null;
@@ -37,10 +38,16 @@ export class MouseFollowsFocusHandler {
         this.dbus = dbus;
         this.timer.interval = config().mouseFollowsFocusDelay;
         this.timer.repeat = false;
-        this.timer.triggered.connect(this.warp.bind(this));
+        this.warpBound = this.warp.bind(this);
+        this.timer.triggered.connect(this.warpBound);
         this.workspace.cursorPosChanged.connect(() => {
             this.lastMotion = Date.now();
         });
+    }
+
+    dispose(): void {
+        this.timer.stop();
+        this.timer.triggered.disconnect(this.warpBound);
     }
 
     windowActivated(window: Window | null) {
@@ -125,7 +132,9 @@ export class MouseFollowsFocusHandler {
 
     // a full-screen effect owns the pointer; its activations must not arm or fire a warp
     private effectOpen(): boolean {
-        return config().mouseFollowsFocusIgnoreEffects.some((id) => this.workspace.isEffectActive(id));
+        return config().mouseFollowsFocusIgnoreEffects.some((id) =>
+            this.workspace.isEffectActive(id),
+        );
     }
 
     private reset() {
