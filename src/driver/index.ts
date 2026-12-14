@@ -169,7 +169,7 @@ export class Driver {
                 }
                 setTiledProps(kwinWindow);
                 if (kwinWindow.tile !== kwinTile) kwinTile.manage(kwinWindow);
-                //setWindowSize(kwinWindow, kwinTile);
+                reassertWindowGeometry(kwinWindow, kwinTile, display);
                 tiledWindows.add(kwinWindow);
             }
         }
@@ -459,6 +459,46 @@ function setTiledProps(window: KwinWindow) {
         window.noBorder = true;
     }
     window.setMaximize(false, false);
+}
+
+const reassertEpsilon = 2;
+
+// kwin moves a tile's windows only while that desktop is current, and its
+// switch-time repair skips windows whose tile request never changed
+function reassertWindowGeometry(
+    window: KwinWindow,
+    tile: KwinTile,
+    display: Display,
+): void {
+    if (
+        window.move ||
+        window.resize ||
+        display.desktop !== ctrl().currentDesktop()
+    ) {
+        return;
+    }
+    const abs = tile.absoluteGeometry;
+    const rel = tile.relativeGeometry;
+    const pad = tile.padding;
+    const left = rel.x > 0 ? pad / 2 : pad;
+    const top = rel.y > 0 ? pad / 2 : pad;
+    const right = rel.x + rel.width < 1 ? pad / 2 : pad;
+    const bottom = rel.y + rel.height < 1 ? pad / 2 : pad;
+    const x = abs.x + left;
+    const y = abs.y + top;
+    const geo = window.frameGeometry;
+    if (
+        Math.abs(geo.x - x) <= reassertEpsilon &&
+        Math.abs(geo.y - y) <= reassertEpsilon
+    ) {
+        return;
+    }
+    window.frameGeometry = qt().rect(
+        x,
+        y,
+        abs.width - left - right,
+        abs.height - top - bottom,
+    );
 }
 
 function setUntiledProps(window: KwinWindow) {

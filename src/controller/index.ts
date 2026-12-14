@@ -1,4 +1,4 @@
-import { Window, Tile, ClientAreaOption } from "kwin-api";
+import { Window, Tile, ClientAreaOption, VirtualDesktop } from "kwin-api";
 import {
     Event,
     PostEvent,
@@ -812,6 +812,10 @@ class Controller {
 
     virtualScreenGeometry(): QRect {
         return this.workspace.virtualScreenGeometry;
+    }
+
+    currentDesktop(): VirtualDesktop {
+        return this.workspace.currentDesktop;
     }
 
     // kwin exposes maximize state only through signals, so the handler's

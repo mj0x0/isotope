@@ -24,6 +24,9 @@ export class WorkspaceHandler {
         this.workspace.currentActivityChanged.connect(
             this.rebuildDesktops.bind(this),
         );
+        this.workspace.currentDesktopChanged.connect(
+            this.rebuildDesktops.bind(this),
+        );
         this.workspace.currentActivityChanged.connect(() =>
             ctrl().mouseFollowsFocus()?.displayChanged(),
         );
