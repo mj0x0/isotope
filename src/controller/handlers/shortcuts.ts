@@ -186,6 +186,22 @@ export class ShortcutsHandler {
     }
 
     activateInDirection(edge: Edge) {
+        // engines with their own strip order answer first, so focus can
+        // walk into columns parked off screen
+        const active = this.workspace.activeWindow;
+        if (
+            active !== null &&
+            (edge === Edge.LeftEdge || edge === Edge.RightEdge)
+        ) {
+            const neighbor = ctrl().stripNeighbor(
+                active,
+                edge === Edge.RightEdge,
+            );
+            if (neighbor !== null) {
+                this.workspace.activeWindow = neighbor;
+                return;
+            }
+        }
         const currentTile = this.workspace.activeWindow?.tile;
         if (currentTile == null) return;
         let rootTile = currentTile;

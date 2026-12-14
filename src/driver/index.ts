@@ -293,6 +293,26 @@ export class Driver {
         }
     }
 
+    stripNeighbor(kwinWindow: KwinWindow, forward: boolean): KwinWindow | null {
+        const engineWindow = this.windowMap.get(kwinWindow);
+        if (engineWindow === undefined) {
+            return null;
+        }
+        const neighbor = this.tilingEngine.neighborWindow(
+            engineWindow,
+            forward,
+        );
+        if (neighbor === null) {
+            return null;
+        }
+        for (const [kwin, engine] of this.windowMap) {
+            if (engine === neighbor) {
+                return kwin;
+            }
+        }
+        return null;
+    }
+
     untileWindow(kwinWindow: KwinWindow) {
         const window = this.windowMap.get(kwinWindow);
         if (window === undefined) {

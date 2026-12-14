@@ -77,6 +77,9 @@ export class TilingEngine {
     offscreenWindows(): Window[] {
         return this.engine.offscreenWindows?.() ?? [];
     }
+    neighborWindow(window: Window, forward: boolean): Window | null {
+        return this.engine.neighborWindow?.(window, forward) ?? null;
+    }
     setEngineSettings(settings: object): void {
         this.engine.setEngineSettings(settings);
     }

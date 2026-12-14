@@ -798,6 +798,18 @@ class Controller {
         return this.drivers.get(display.toSymbol())?.getEngineSettings();
     }
 
+    stripNeighbor(window: Window, forward: boolean): Window | null {
+        for (const display of Display.generateWindow(window)) {
+            const neighbor = this.drivers
+                .get(display.toSymbol())
+                ?.stripNeighbor(window, forward);
+            if (neighbor != null) {
+                return neighbor;
+            }
+        }
+        return null;
+    }
+
     virtualScreenGeometry(): QRect {
         return this.workspace.virtualScreenGeometry;
     }
