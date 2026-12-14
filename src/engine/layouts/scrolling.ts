@@ -23,7 +23,7 @@ export class ScrollingEngine implements TilingEngineInterface {
     private shares: number[] = [];
     private first: number = 0;
     private active: Window | null = null;
-    private tileColumns: Map<Tile, number> = new Map();
+    private tileColumns: Map<Tile, Window[]> = new Map();
 
     getEngineSettings(): object {
         return this.settings.getProps();
@@ -100,7 +100,7 @@ export class ScrollingEngine implements TilingEngineInterface {
         const end = this.endFrom(this.first);
         if (end - this.first === 1) {
             const column = this.columns[this.first];
-            this.tileColumns.set(rootTile, this.first);
+            this.tileColumns.set(rootTile, column);
             if (column.length === 1) {
                 rootTile.windows.push(column[0]);
             } else {
@@ -115,7 +115,7 @@ export class ScrollingEngine implements TilingEngineInterface {
         for (let i = this.first; i < end; i += 1) {
             const columnTile = rootTile.addChild();
             columnTile.size = this.shares[i];
-            this.tileColumns.set(columnTile, i);
+            this.tileColumns.set(columnTile, this.columns[i]);
             const column = this.columns[i];
             if (column.length === 1) {
                 columnTile.windows.push(column[0]);
@@ -129,18 +129,26 @@ export class ScrollingEngine implements TilingEngineInterface {
         return rootTile;
     }
 
-    offscreenWindows(): Window[] {
+    offscreenWindowsSided(): { left: Window[]; right: Window[] } {
         if (this.columns.length === 0) {
-            return [];
+            return { left: [], right: [] };
         }
         const end = this.endFrom(this.first);
-        const ret: Window[] = [];
+        const left: Window[] = [];
+        const right: Window[] = [];
         for (let i = 0; i < this.columns.length; i += 1) {
-            if (i < this.first || i >= end) {
-                ret.push(...this.columns[i]);
+            if (i < this.first) {
+                left.push(...this.columns[i]);
+            } else if (i >= end) {
+                right.push(...this.columns[i]);
             }
         }
-        return ret;
+        return { left, right };
+    }
+
+    offscreenWindows(): Window[] {
+        const s = this.offscreenWindowsSided();
+        return [...s.left, ...s.right];
     }
 
     addWindow(window: Window): void {
@@ -161,12 +169,18 @@ export class ScrollingEngine implements TilingEngineInterface {
     private columnOfTile(tile: Tile): number {
         const direct = this.tileColumns.get(tile);
         if (direct !== undefined) {
-            return direct;
+            const idx = this.columns.indexOf(direct);
+            if (idx !== -1) {
+                return idx;
+            }
         }
         if (tile.parent !== null) {
             const parent = this.tileColumns.get(tile.parent);
             if (parent !== undefined) {
-                return parent;
+                const idx = this.columns.indexOf(parent);
+                if (idx !== -1) {
+                    return idx;
+                }
             }
         }
         if (tile.windows.length > 0) {
@@ -180,12 +194,11 @@ export class ScrollingEngine implements TilingEngineInterface {
         if (existing !== -1) {
             this.removeWindow(window);
         }
-        let col = this.columnOfTile(tile);
+        const col = this.columnOfTile(tile);
         if (col === -1) {
             this.addWindow(window);
             return;
         }
-        col = Math.min(col, this.columns.length - 1);
         if (direction !== undefined && direction & Direction.Vertical) {
             // vertical intent stacks into the column
             if (direction & Direction.Down) {
@@ -241,6 +254,9 @@ export class ScrollingEngine implements TilingEngineInterface {
         if (column.length === 0) {
             this.columns.splice(col, 1);
             this.shares.splice(col, 1);
+            if (col < this.first) {
+                this.first -= 1;
+            }
         }
         if (this.active === window) {
             this.active = null;
@@ -256,12 +272,16 @@ export class ScrollingEngine implements TilingEngineInterface {
         let budget = 0;
         const indices: number[] = [];
         for (const child of rootTile.children) {
-            const col = this.tileColumns.get(child);
-            if (col === undefined) {
+            const arr = this.tileColumns.get(child);
+            const col = arr === undefined ? -1 : this.columns.indexOf(arr);
+            if (col === -1) {
                 return;
             }
             budget += this.shares[col];
             indices.push(col);
+        }
+        if (!isFinite(budget) || budget <= 0) {
+            return;
         }
         const total = rootTile.totalChildrenSize();
         if (total <= 0) {

@@ -175,37 +175,45 @@ export class Driver {
         }
         // park windows the engine scrolled off screen instead of untiling
         // them - just past the virtual screen edge, where kwin draws nothing
-        const offscreen = this.tilingEngine.offscreenWindows();
-        if (offscreen.length > 0) {
+        const sided = this.tilingEngine.offscreenWindowsSided();
+        if (sided.left.length > 0 || sided.right.length > 0) {
             const screen = ctrl().virtualScreenGeometry();
-            const parkX = screen.x + screen.width + 300;
-            for (const engineWindow of offscreen) {
-                const kwinWindow = invertedWindowMap.get(engineWindow);
-                if (kwinWindow === undefined) {
-                    continue;
-                }
-                this.untiledWindows.delete(kwinWindow);
-                tiledWindows.add(kwinWindow);
-                if (
-                    kwinWindow.fullScreen ||
-                    ctrl().isWindowMaximized(kwinWindow)
-                ) {
-                    continue;
-                }
-                if (
-                    kwinWindow.tile != null &&
-                    this.tileMap.has(kwinWindow.tile)
-                ) {
-                    kwinWindow.tile.unmanage(kwinWindow);
-                }
-                const geo = kwinWindow.frameGeometry;
-                if (geo.x < parkX) {
-                    kwinWindow.frameGeometry = qt().rect(
-                        parkX,
-                        screen.y,
-                        geo.width,
-                        geo.height,
-                    );
+            const parkRight = screen.x + screen.width + 300;
+            for (const [toLeft, group] of [
+                [true, sided.left],
+                [false, sided.right],
+            ] as const) {
+                for (const engineWindow of group) {
+                    const kwinWindow = invertedWindowMap.get(engineWindow);
+                    if (kwinWindow === undefined) {
+                        continue;
+                    }
+                    this.untiledWindows.delete(kwinWindow);
+                    tiledWindows.add(kwinWindow);
+                    if (
+                        kwinWindow.fullScreen ||
+                        ctrl().isWindowMaximized(kwinWindow)
+                    ) {
+                        continue;
+                    }
+                    if (
+                        kwinWindow.tile != null &&
+                        this.tileMap.has(kwinWindow.tile)
+                    ) {
+                        kwinWindow.tile.unmanage(kwinWindow);
+                    }
+                    const geo = kwinWindow.frameGeometry;
+                    const target = toLeft
+                        ? screen.x - 300 - geo.width
+                        : parkRight;
+                    if (toLeft ? geo.x > target : geo.x < target) {
+                        kwinWindow.frameGeometry = qt().rect(
+                            target,
+                            geo.y,
+                            geo.width,
+                            geo.height,
+                        );
+                    }
                 }
             }
         }
@@ -486,19 +494,18 @@ function reassertWindowGeometry(
     const bottom = rel.y + rel.height < 1 ? pad / 2 : pad;
     const x = abs.x + left;
     const y = abs.y + top;
+    const width = abs.width - left - right;
+    const height = abs.height - top - bottom;
     const geo = window.frameGeometry;
     if (
         Math.abs(geo.x - x) <= reassertEpsilon &&
-        Math.abs(geo.y - y) <= reassertEpsilon
+        Math.abs(geo.y - y) <= reassertEpsilon &&
+        Math.abs(geo.width - width) <= reassertEpsilon &&
+        Math.abs(geo.height - height) <= reassertEpsilon
     ) {
         return;
     }
-    window.frameGeometry = qt().rect(
-        x,
-        y,
-        abs.width - left - right,
-        abs.height - top - bottom,
-    );
+    window.frameGeometry = qt().rect(x, y, width, height);
 }
 
 function setUntiledProps(window: KwinWindow) {

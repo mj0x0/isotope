@@ -54,6 +54,8 @@ export interface TilingEngineInterface {
      * driver parks them off screen instead of untiling them (optional)
      */
     offscreenWindows?(): Window[];
+    /** which screen edge each parked window left from (optional) */
+    offscreenWindowsSided?(): { left: Window[]; right: Window[] };
     /**
      * The window logically next to this one in the engine's own order, for
      * engines where geometry cannot answer that (optional)
