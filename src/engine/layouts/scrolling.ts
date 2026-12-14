@@ -226,13 +226,12 @@ export class ScrollingEngine implements TilingEngineInterface {
 
     neighborWindow(window: Window, forward: boolean): Window | null {
         const col = this.columnOf(window);
-        if (col === -1) {
+        const n = this.columns.length;
+        if (col === -1 || n < 2) {
             return null;
         }
-        const target = col + (forward ? 1 : -1);
-        if (target < 0 || target >= this.columns.length) {
-            return null;
-        }
+        // the strip wraps, so walking one direction always cycles back
+        const target = (col + (forward ? 1 : -1) + n) % n;
         return this.columns[target][0];
     }
 
