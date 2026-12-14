@@ -144,6 +144,10 @@ export class ScrollingEngine implements TilingEngineInterface {
     }
 
     addWindow(window: Window): void {
+        // re-adds happen (tile toggles, adoption races) - never duplicate
+        if (this.columnOf(window) !== -1) {
+            return;
+        }
         const col = this.active === null ? -1 : this.columnOf(this.active);
         const insertAt = col === -1 ? this.columns.length : col + 1;
         this.columns.splice(insertAt, 0, [window]);
