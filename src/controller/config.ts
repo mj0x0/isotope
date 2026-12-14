@@ -202,17 +202,65 @@ export class Config {
         resourceClass: string,
         caption: string,
     ): WindowRule | undefined {
-        for (const rule of this.windowRules) {
-            if (rule.class !== undefined && !rule.class.test(resourceClass)) {
-                continue;
-            }
-            if (rule.caption !== undefined && !rule.caption.test(caption)) {
-                continue;
-            }
-            return rule;
+        return matchWindowRule(this.windowRules, resourceClass, caption);
+    }
+}
+
+export function matchWindowRule(
+    rules: WindowRule[],
+    resourceClass: string,
+    caption: string,
+): WindowRule | undefined {
+    for (const rule of rules) {
+        if (rule.class !== undefined && !rule.class.test(resourceClass)) {
+            continue;
         }
+        if (rule.caption !== undefined && !rule.caption.test(caption)) {
+            continue;
+        }
+        return rule;
+    }
+    return undefined;
+}
+
+export function compileWindowRule(
+    classStr: string | undefined,
+    captionStr: string | undefined,
+    float: boolean | undefined,
+    size: string | undefined,
+    rawRegex: boolean,
+): WindowRule | undefined {
+    const rule: WindowRule = {};
+    try {
+        if (classStr !== undefined) {
+            rule.class = new RegExp(
+                rawRegex ? classStr : "^(?:" + classStr + ")$",
+            );
+        }
+        if (captionStr !== undefined) {
+            rule.caption = new RegExp(
+                rawRegex ? captionStr : "^(?:" + captionStr + ")$",
+            );
+        }
+    } catch (err) {
         return undefined;
     }
+    if (rule.class === undefined && rule.caption === undefined) {
+        return undefined;
+    }
+    if (float !== undefined) {
+        rule.float = float;
+    }
+    if (size !== undefined) {
+        const m = size.match(/^(\d+)x(\d+)$/);
+        if (m !== null) {
+            rule.size = {
+                width: parseInt(m[1]),
+                height: parseInt(m[2]),
+            };
+        }
+    }
+    return rule;
 }
 
 const engineNames: Record<string, TilingEngineType> = {
@@ -278,37 +326,16 @@ function parseWindowRules(raw: string, rawRegex: boolean): WindowRule[] {
             continue;
         }
         const e = entry as Record<string, unknown>;
-        const rule: WindowRule = {};
-        try {
-            if (typeof e["class"] === "string") {
-                rule.class = new RegExp(
-                    rawRegex ? e["class"] : "^(?:" + e["class"] + ")$",
-                );
-            }
-            if (typeof e["caption"] === "string") {
-                rule.caption = new RegExp(
-                    rawRegex ? e["caption"] : "^(?:" + e["caption"] + ")$",
-                );
-            }
-        } catch (err) {
-            continue;
+        const rule = compileWindowRule(
+            typeof e["class"] === "string" ? e["class"] : undefined,
+            typeof e["caption"] === "string" ? e["caption"] : undefined,
+            typeof e["float"] === "boolean" ? e["float"] : undefined,
+            typeof e["size"] === "string" ? e["size"] : undefined,
+            rawRegex,
+        );
+        if (rule !== undefined) {
+            rules.push(rule);
         }
-        if (rule.class === undefined && rule.caption === undefined) {
-            continue;
-        }
-        if (typeof e["float"] === "boolean") {
-            rule.float = e["float"];
-        }
-        if (typeof e["size"] === "string") {
-            const m = e["size"].match(/^(\d+)x(\d+)$/);
-            if (m !== null) {
-                rule.size = {
-                    width: parseInt(m[1]),
-                    height: parseInt(m[2]),
-                };
-            }
-        }
-        rules.push(rule);
     }
     return rules;
 }

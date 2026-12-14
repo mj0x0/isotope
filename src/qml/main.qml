@@ -31,6 +31,7 @@ Item {
             "shortcuts": shortcutsLoader.item,
             "settings": settingsLoader.item,
             "dbus": dbusLoader.item,
+            "rules": rulesLoader.item,
         };
         Polonium.main(api, qmlObjects);
     }
@@ -49,7 +50,13 @@ Item {
     
     Loader {
         id: dbusLoader;
-        
+
         source: "dbus.qml";
+    }
+
+    Loader {
+        id: rulesLoader;
+
+        source: "rules.qml";
     }
 }

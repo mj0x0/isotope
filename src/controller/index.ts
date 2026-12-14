@@ -16,12 +16,13 @@ import {
     SettingsHandler,
     DBusHandler,
     MouseFollowsFocusHandler,
+    RulesHandler,
 } from "./handlers";
 import { Direction, directionFromPoint, Queue } from "../util";
 import { Console } from "./console";
 import { Driver } from "../driver";
 import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
-import { Config } from "./config";
+import { Config, WindowRule, matchWindowRule } from "./config";
 import { TilingEngineType } from "../engine";
 
 class Controller {
@@ -40,6 +41,7 @@ class Controller {
     private workspaceHandler: WorkspaceHandler;
     private shortcutsHandler: ShortcutsHandler;
     private settingsHandler: SettingsHandler;
+    private rulesHandler: RulesHandler;
     private dbusHandler: DBusHandler | null = null;
     private mffHandler: MouseFollowsFocusHandler | null = null;
 
@@ -58,6 +60,8 @@ class Controller {
             this.dbusHandler = new DBusHandler(this.qmlObjects.dbus);
         }
         this.settingsHandler = new SettingsHandler(this.qmlObjects.settings);
+        // its dbus callbacks land after adoptExistingWindows, outside processEvents
+        this.rulesHandler = new RulesHandler(this.qmlObjects.rules);
         if (config().mouseFollowsFocus) {
             this.mffHandler = new MouseFollowsFocusHandler(
                 this.workspace,
@@ -84,6 +88,7 @@ class Controller {
 
     configReloaded() {
         this.eventTimer.interval = config().rebuildDelay;
+        this.rulesHandler.reparse();
         this.mffHandler?.dispose();
         this.mffHandler = config().mouseFollowsFocus
             ? new MouseFollowsFocusHandler(
@@ -705,6 +710,31 @@ class Controller {
         return this.windowHandlers.get(window);
     }
 
+    // only deltas act; removing a rule or float=false never retiles an open window
+    rulesChanged(rules: WindowRule[]) {
+        fileRulesObj = rules;
+        for (const [window, handler] of this.windowHandlers) {
+            const old = handler.rule;
+            handler.refreshRule();
+            const rule = handler.rule;
+            if (
+                rule?.float === true &&
+                old?.float !== true &&
+                this.isWindowTiled(window)
+            ) {
+                handler.wantsTiled = false;
+                this.queueEvent({ t: "untileWindow", window: window });
+            } else if (
+                !this.isWindowTiled(window) &&
+                (rule?.float !== old?.float ||
+                    rule?.size?.width !== old?.size?.width ||
+                    rule?.size?.height !== old?.size?.height)
+            ) {
+                this.queuePostEvent({ t: "floatWindow", window: window });
+            }
+        }
+    }
+
     // sometimes the window can be destroyed before rebuild but the ref will still exist, so make sure it exists before calling stuff on it
     windowExists(window: Window | null | undefined): boolean {
         return (
@@ -844,6 +874,19 @@ let controllerObj: Controller;
 let consoleObj: Console;
 let configObj: Config;
 let qtObject: Qt;
+let fileRulesObj: WindowRule[] | null = null;
+
+// the file layer wins entirely; kwinrc rules only when no file section matches
+export function windowRuleFor(
+    resourceClass: string,
+    caption: string,
+): WindowRule | undefined {
+    return (
+        (fileRulesObj !== null
+            ? matchWindowRule(fileRulesObj, resourceClass, caption)
+            : undefined) ?? config().windowRuleFor(resourceClass, caption)
+    );
+}
 
 export function initializeController(qmlApi: QmlApi, qmlObjects: QmlObjects) {
     configObj = new Config(qmlApi.kwin);

@@ -18,6 +18,7 @@ export interface QmlObjects {
     shortcuts: Shortcuts;
     settings: Settings;
     dbus: DBus;
+    rules: Rules;
 }
 
 export interface Shortcuts {
@@ -80,4 +81,10 @@ export interface DBus extends QObject {
     setSettings(): DBusCall;
     resetSettings(): DBusCall;
     moveMouseToFocus(): DBusCall;
+}
+
+export interface Rules extends QObject {
+    load(): void;
+    readonly loaded: Signal<(json: string) => void>;
+    readonly unavailable: Signal<() => void>;
 }

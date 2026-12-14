@@ -39,6 +39,7 @@ This fork ([mj0x0/polonium](https://github.com/mj0x0/polonium)) adds, on top of 
 - **Scrolling layout** — a niri-style strip of columns (the `Scrolling` engine); focus scrolls the strip, off-screen windows wait past the screen edge
 - **Per-desktop engines** — `EngineForDesktops`, e.g. `1:half, web:pager` (number = desktop position, anything else its name)
 - **Window rules** — `WindowRules` one-line JSON, per-app float and floating size, e.g. `[{"class": "vesktop", "float": true, "size": "1200x800"}]`
+- **Rules file** — `~/.config/poloniumrulesrc` (INI, `#` comments), read via plasmashell scripting and reloaded live (~1–2 s). Headers must be nested as `[rules][vesktop]` — flat `[vesktop]` sections are invisible to the loader. The sub-section name is a class regex (anchored unless `RawRegex`); `match=caption` makes it a caption regex, and explicit `class=`/`caption=` keys override the name (use them for regexes containing `]`). Keys: `float=true|false`, `size=WxH`. First matching section wins, in alphabetical section order; when any file section matches it is the whole rule and `WindowRules` is not consulted. Rule changes apply to newly opened windows (a new `float=true` also untiles already-open ones); without plasmashell the file layer is inert and `WindowRules` still works.
 
 ## x11
 

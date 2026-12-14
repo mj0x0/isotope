@@ -1,5 +1,12 @@
 import { Window, MaximizeMode, Tile } from "kwin-api";
-import { config, console, controller as ctrl, qt, TileSizes } from "..";
+import {
+    config,
+    console,
+    controller as ctrl,
+    qt,
+    windowRuleFor,
+    TileSizes,
+} from "..";
 import { Workspace } from "kwin-api/qml";
 import { DragPolicy, DragRetilePoint, WindowRule } from "../config";
 import { Display } from "../event";
@@ -18,7 +25,7 @@ export class WindowHandler {
     wantsTiled: boolean;
     maximized: boolean;
     wasTiledBeforeMove: boolean = false;
-    readonly rule: WindowRule | undefined;
+    rule: WindowRule | undefined;
     resizeSnapshot: TileSizes | null = null;
     tiledPoint: [number, number] | null = null;
 
@@ -28,10 +35,7 @@ export class WindowHandler {
         this.window = window;
         this.workspace = workspace;
 
-        this.rule = config().windowRuleFor(
-            window.resourceClass,
-            window.caption,
-        );
+        this.rule = windowRuleFor(window.resourceClass, window.caption);
         this.wantsTiled = this.startTiled();
         // we dont know if it is false but it probably is
         this.maximized = false;
@@ -59,6 +63,13 @@ export class WindowHandler {
         );
 
         this.window.tileChanged.connect(this.tileChanged.bind(this));
+    }
+
+    refreshRule(): void {
+        this.rule = windowRuleFor(
+            this.window.resourceClass,
+            this.window.caption,
+        );
     }
 
     startTiled(): boolean {
