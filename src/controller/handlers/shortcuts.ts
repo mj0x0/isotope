@@ -385,8 +385,11 @@ export class ShortcutsHandler {
             return;
         }
         let next = (current + 1) % TilingEngineType._Loop;
-        // the kwin engine only adopts hand-drawn tiles, so it is not worth cycling to
-        if (next === TilingEngineType.KWin) {
+        // kwin only adopts hand-drawn tiles; scrolling is shelved for now
+        while (
+            next === TilingEngineType.KWin ||
+            next === TilingEngineType.Scrolling
+        ) {
             next = (next + 1) % TilingEngineType._Loop;
         }
         this.setEngineType(next);

@@ -225,11 +225,7 @@
              <string>KWin</string>
             </property>
            </item>
-           <item>
-            <property name="text">
-             <string>Scrolling</string>
-            </property>
-           </item>
+           
           </widget>
          </item>
          <item row="1" column="0">
@@ -706,49 +702,6 @@
              </item>
              <item row="3" column="0" colspan="2">
               <spacer name="pagerVerticalSpacer">
-               <property name="orientation">
-                <enum>Qt::Orientation::Vertical</enum>
-               </property>
-               <property name="sizeHint" stdset="0">
-                <size>
-                 <width>20</width>
-                 <height>40</height>
-                </size>
-               </property>
-              </spacer>
-             </item>
-            </layout>
-           </widget>
-           <widget class="QWidget" name="scrollingTab">
-            <attribute name="title">
-             <string>Scrolling</string>
-            </attribute>
-            <layout class="QGridLayout" name="gridLayoutScrolling">
-             <item row="0" column="0">
-              <widget class="QLabel" name="scrollingColumnWidthLabel">
-               <property name="text">
-                <string>Column Width</string>
-               </property>
-              </widget>
-             </item>
-             <item row="0" column="1">
-              <widget class="QDoubleSpinBox" name="kcfg_ScrollingColumnWidth">
-               <property name="minimum">
-                <double>0.200000000000000</double>
-               </property>
-               <property name="maximum">
-                <double>1.000000000000000</double>
-               </property>
-               <property name="singleStep">
-                <double>0.050000000000000</double>
-               </property>
-               <property name="value">
-                <double>0.500000000000000</double>
-               </property>
-              </widget>
-             </item>
-             <item row="1" column="0" colspan="2">
-              <spacer name="scrollingSpacer">
                <property name="orientation">
                 <enum>Qt::Orientation::Vertical</enum>
                </property>
