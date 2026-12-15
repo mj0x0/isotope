@@ -76,7 +76,7 @@ Depending on the issue, more precise logs may be needed. For these logs, set log
 
 ## license
 
-Majority of this project is [MIT licensed](https://github.com/zeroxoneafour/polonium/blob/master/license.txt)
+This fork is licensed under the [GPL-3.0](license.txt). Its scrolling code is derived from [kiri](https://github.com/SeniorMatt/kiri) (GPL-3.0), itself a fork of [Karousel](https://github.com/peterfajdiga/karousel) by Peter Fajdiga (GPL-3.0). Original Polonium code is MIT-licensed, Copyright © 2023-2026 Vaughan Milliman — the original notice is kept in [license.mit.txt](license.mit.txt).
 
 ## name
 
