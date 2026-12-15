@@ -1,5 +1,6 @@
 {
     "include": ["src/**/*.ts"],
+    "exclude": ["src/scroll/kiri/prologue.ts", "src/scroll/kiri/epilogue.ts"],
     "compilerOptions": {
         "target": "es2016",
         "module": "nodeNext",

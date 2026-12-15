@@ -52,7 +52,7 @@ src: polonium.mjs $(PKGDIR)
 	cp -f src/qml/* $(PKGDIR)/contents/ui/
 
 polonium.mjs: node_modules
-	npx esbuild --bundle src/index.ts --outfile=polonium.mjs --format=esm --platform=neutral
+	npx esbuild --bundle src/index.ts --outfile=polonium.mjs --format=esm --platform=neutral --target=es2020
 
 node_modules:
 	npm ci
