@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Name": "Polonium animations",
+        "Description": "Smoothly animates window moves and resizes of Polonium-tiled windows, like niri",
+        "Icon": "preferences-system-windows",
+        "Authors": [{
+            "Name": "Senior Matthew"
+        }],
+        "Category": "Window Management",
+        "EnabledByDefault": false,
+        "Id": "polonium_animations",
+        "Version": "1.5",
+        "License": "GPLv3"
+    },
+    "X-Polonium-Vendored-From": "kiri @ 6cec2ee",
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js"
+}

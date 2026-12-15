@@ -23,6 +23,11 @@ install:
 		|| kpackagetool6 -t KWin/Script -i $(PKGFILE)
 	install -m 644 -D -t $(XDG_DATA_HOME)/applications res/polonium-settings.desktop
 
+install-effect:
+	kpackagetool6 -t KWin/Effect -s polonium_animations \
+		&& kpackagetool6 -t KWin/Effect -u ./effect \
+		|| kpackagetool6 -t KWin/Effect -i ./effect
+
 clean: $(PKGDIR)
 	rm -r $(PKGDIR)
 
