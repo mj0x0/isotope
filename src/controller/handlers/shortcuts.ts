@@ -3,11 +3,16 @@ import { Shortcuts } from "../../extern";
 import { config, console, controller as ctrl, qt } from "..";
 import { Direction, TilingEngineType } from "../../engine";
 import { Display } from "../event";
-import { Edge, Tile } from "kwin-api";
+import { Edge, Tile, Window } from "kwin-api";
+import { FocusPassing } from "../../scroll/kiri/core";
+import type { KwinClient } from "../../scroll/kiri/core";
 
 export class ShortcutsHandler {
     private workspace: Workspace;
     private shortcuts: Shortcuts;
+    // kwin does not always report a dropped activation; the passer rechecks
+    // on a 50ms timer and re-activates
+    private passer = new FocusPassing.Passer();
 
     constructor(workspace: Workspace, shortcuts: Shortcuts) {
         this.workspace = workspace;
@@ -121,6 +126,24 @@ export class ShortcutsHandler {
         this.shortcuts
             .rotateLayout()
             .activated.connect(this.rotateLayout.bind(this));
+
+        this.shortcuts
+            .moveColumnLeft()
+            .activated.connect(this.moveColumn.bind(this, false));
+        this.shortcuts
+            .moveColumnRight()
+            .activated.connect(this.moveColumn.bind(this, true));
+        this.shortcuts
+            .consumeOrExpelWindow()
+            .activated.connect(this.consumeOrExpelWindow.bind(this));
+        this.shortcuts
+            .cycleColumnWidth()
+            .activated.connect(this.cycleColumnWidth.bind(this));
+    }
+
+    private activateWindow(window: Window) {
+        this.passer.request(window as unknown as KwinClient);
+        this.workspace.activeWindow = window;
     }
 
     toggleActiveTiling() {
@@ -186,23 +209,40 @@ export class ShortcutsHandler {
     }
 
     activateInDirection(edge: Edge) {
-        // engines with their own strip order answer first, so focus can
-        // walk into columns parked off screen
         const active = this.workspace.activeWindow;
-        if (
-            active !== null &&
-            (edge === Edge.LeftEdge || edge === Edge.RightEdge)
-        ) {
-            const neighbor = ctrl().stripNeighbor(
+        // right after a desktop switch focus is often null or on a floater;
+        // re-enter the strip instead of eating the bind
+        if (active === null || ctrl().isWindowTiled(active) !== true) {
+            const reentry = ctrl().lastFocusedTiledWindow(
+                new Display(
+                    this.workspace.currentDesktop,
+                    this.workspace.currentActivity,
+                    this.workspace.activeScreen,
+                ),
+            );
+            if (reentry !== null) {
+                this.activateWindow(reentry);
+            }
+            return;
+        }
+        const neighbor = ctrl().neighborInDirection(active, edge);
+        if (neighbor !== null) {
+            this.activateWindow(neighbor);
+            return;
+        }
+        // engines with their own strip order answer next, so focus can
+        // walk into columns parked off screen
+        if (edge === Edge.LeftEdge || edge === Edge.RightEdge) {
+            const stripNeighbor = ctrl().stripNeighbor(
                 active,
                 edge === Edge.RightEdge,
             );
-            if (neighbor !== null) {
-                this.workspace.activeWindow = neighbor;
+            if (stripNeighbor !== null) {
+                this.activateWindow(stripNeighbor);
                 return;
             }
         }
-        const currentTile = this.workspace.activeWindow?.tile;
+        const currentTile = active.tile;
         if (currentTile == null) return;
         let rootTile = currentTile;
         while (rootTile.parent != null) {
@@ -215,7 +255,7 @@ export class ShortcutsHandler {
             targetTile.absoluteGeometry,
         );
         if (targetTile.windows.length == 0) return;
-        this.workspace.activeWindow = targetTile.windows[0];
+        this.activateWindow(targetTile.windows[0]);
     }
 
     placeInDirection(edge: Edge) {
@@ -369,6 +409,24 @@ export class ShortcutsHandler {
             display: display,
             engineSettings: newSettings,
         });
+    }
+
+    moveColumn(right: boolean) {
+        const window = this.workspace.activeWindow;
+        if (window === null) return;
+        ctrl().scrollingDriverFor(window)?.moveColumn(window, right);
+    }
+
+    consumeOrExpelWindow() {
+        const window = this.workspace.activeWindow;
+        if (window === null) return;
+        ctrl().scrollingDriverFor(window)?.consumeOrExpel(window);
+    }
+
+    cycleColumnWidth() {
+        const window = this.workspace.activeWindow;
+        if (window === null) return;
+        ctrl().scrollingDriverFor(window)?.cyclePresetWidths(window);
     }
 
     cycleEngine() {

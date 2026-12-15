@@ -1,4 +1,5 @@
 import {
+    Edge,
     Tile as KwinTile,
     Window as KwinWindow,
     LayoutDirection,
@@ -48,6 +49,8 @@ export interface DriverInterface {
     rememberWindowSize(kwinWindow: KwinWindow): void;
     updateTiles(): void;
     stripNeighbor(kwinWindow: KwinWindow, forward: boolean): KwinWindow | null;
+    neighborInDirection(kwinWindow: KwinWindow, edge: Edge): KwinWindow | null;
+    lastFocusedTiledWindow(): KwinWindow | null;
 }
 
 export const enum DriverKind {
@@ -332,6 +335,30 @@ export class TileDriver implements DriverInterface {
         for (const [kwin, engine] of this.windowMap) {
             if (engine === neighbor) {
                 return kwin;
+            }
+        }
+        return null;
+    }
+
+    // null hands directional focus back to the geometric tile-pick path
+    neighborInDirection(
+        _kwinWindow: KwinWindow,
+        _edge: Edge,
+    ): KwinWindow | null {
+        return null;
+    }
+
+    lastFocusedTiledWindow(): KwinWindow | null {
+        if (
+            this.savedActiveWindow !== null &&
+            this.windowMap.has(this.savedActiveWindow) &&
+            !this.untiledWindows.has(this.savedActiveWindow)
+        ) {
+            return this.savedActiveWindow;
+        }
+        for (const kwinWindow of this.windowMap.keys()) {
+            if (!this.untiledWindows.has(kwinWindow)) {
+                return kwinWindow;
             }
         }
         return null;

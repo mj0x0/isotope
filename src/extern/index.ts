@@ -50,6 +50,11 @@ export interface Shortcuts {
     toggleSettingsMenu(): ShortcutHandler;
     cycleEngine(): ShortcutHandler;
     rotateLayout(): ShortcutHandler;
+
+    moveColumnLeft(): ShortcutHandler;
+    moveColumnRight(): ShortcutHandler;
+    consumeOrExpelWindow(): ShortcutHandler;
+    cycleColumnWidth(): ShortcutHandler;
 }
 
 export interface Settings extends QObject {

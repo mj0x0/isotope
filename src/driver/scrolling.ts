@@ -1,4 +1,4 @@
-import { Tile as KwinTile, Window as KwinWindow } from "kwin-api";
+import { Edge, Tile as KwinTile, Window as KwinWindow } from "kwin-api";
 import { TilingEngineType } from "../engine";
 import type { DriverInterface } from "./index";
 import { config, console, controller as ctrl } from "../controller";
@@ -14,6 +14,7 @@ import {
     Grid,
     LazyScroller,
     PinManager,
+    PresetWidths,
 } from "../scroll/kiri/core";
 import type {
     KiriClientManager,
@@ -31,6 +32,7 @@ import type {
 const gapsInner = 16;
 const margin = 16;
 const dragStartDistance = 256;
+const presetWidthsDefault = "33.333%, 50%, 66.667%";
 
 interface ScrollingSettings {
     columnWidth: number;
@@ -60,6 +62,10 @@ export class ScrollingDriver implements DriverInterface {
     private settings: ScrollingSettings;
     private readonly kiriDesktop: Desktop;
     private readonly passer = new FocusPassing.Passer();
+    private readonly presetWidths = new PresetWidths(
+        presetWidthsDefault,
+        gapsInner,
+    );
     private readonly scroller = new LazyScroller();
     private readonly clamper = new EdgeClamper(true);
     private windowMap: Map<KwinWindow, ScrollingWindowState> = new Map();
@@ -430,19 +436,87 @@ export class ScrollingDriver implements DriverInterface {
     updateTiles(): void {}
 
     stripNeighbor(kwinWindow: KwinWindow, forward: boolean): KwinWindow | null {
-        const state = this.windowMap.get(kwinWindow);
-        if (state === undefined || state.tiled === null) {
+        return this.neighborInDirection(
+            kwinWindow,
+            forward ? Edge.RightEdge : Edge.LeftEdge,
+        );
+    }
+
+    private tiledKiriWindow(kwinWindow: KwinWindow): KiriWindow | null {
+        return this.windowMap.get(kwinWindow)?.tiled?.window ?? null;
+    }
+
+    // column order, not geometry, so offscreen columns are reachable
+    neighborInDirection(kwinWindow: KwinWindow, edge: Edge): KwinWindow | null {
+        const window = this.tiledKiriWindow(kwinWindow);
+        if (window === null) {
             return null;
         }
-        const column = state.tiled.window.column;
-        const grid = column.grid;
-        const neighbor = forward
-            ? grid.getRightColumn(column)
-            : grid.getLeftColumn(column);
-        if (neighbor === null) {
-            return null;
+        const column = window.column;
+        let neighbor: KiriWindow | null;
+        switch (edge) {
+            case Edge.LeftEdge:
+            case Edge.RightEdge: {
+                const target =
+                    edge === Edge.RightEdge
+                        ? column.grid.getRightColumn(column)
+                        : column.grid.getLeftColumn(column);
+                neighbor = target === null ? null : target.getWindowToFocus();
+                break;
+            }
+            case Edge.TopEdge:
+                neighbor = column.getAboveWindow(window);
+                break;
+            case Edge.BottomEdge:
+                neighbor = column.getBelowWindow(window);
+                break;
+            default:
+                return null;
         }
-        return asKwinWindow(neighbor.getWindowToFocus().client.kwinClient);
+        return neighbor === null
+            ? null
+            : asKwinWindow(neighbor.client.kwinClient);
+    }
+
+    lastFocusedTiledWindow(): KwinWindow | null {
+        const grid = this.kiriDesktop.grid;
+        const window =
+            grid.getLastFocusedWindow() ??
+            grid.getFirstColumn()?.getWindowToFocus() ??
+            null;
+        return window === null ? null : asKwinWindow(window.client.kwinClient);
+    }
+
+    moveColumn(kwinWindow: KwinWindow, right: boolean): void {
+        const window = this.tiledKiriWindow(kwinWindow);
+        if (window === null) {
+            return;
+        }
+        const column = window.column;
+        if (right) {
+            column.grid.moveColumnRight(column);
+        } else {
+            column.grid.moveColumnLeft(column);
+        }
+        this.kiriDesktop.arrange();
+    }
+
+    consumeOrExpel(kwinWindow: KwinWindow): void {
+        const window = this.tiledKiriWindow(kwinWindow);
+        if (window === null) {
+            return;
+        }
+        window.column.grid.consumeOrExpel(window, true);
+        this.kiriDesktop.arrange();
+    }
+
+    cyclePresetWidths(kwinWindow: KwinWindow): void {
+        const window = this.tiledKiriWindow(kwinWindow);
+        if (window === null) {
+            return;
+        }
+        this.presetWidths.cycle(window.column, true);
+        this.kiriDesktop.arrange();
     }
 
     arrangeNow(): void {

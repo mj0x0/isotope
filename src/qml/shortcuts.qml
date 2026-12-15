@@ -252,6 +252,50 @@ Item {
         text: "Polonium: Rotate Layout";
         sequence: "";
     }
+
+    function moveColumnLeft() {
+        return moveColumnLeftObj;
+    }
+    ShortcutHandler {
+        id: moveColumnLeftObj;
+
+        name: "PoloniumMoveColumnLeft";
+        text: "Polonium: Move Column Left";
+        sequence: "";
+    }
+
+    function moveColumnRight() {
+        return moveColumnRightObj;
+    }
+    ShortcutHandler {
+        id: moveColumnRightObj;
+
+        name: "PoloniumMoveColumnRight";
+        text: "Polonium: Move Column Right";
+        sequence: "";
+    }
+
+    function consumeOrExpelWindow() {
+        return consumeOrExpelWindowObj;
+    }
+    ShortcutHandler {
+        id: consumeOrExpelWindowObj;
+
+        name: "PoloniumConsumeOrExpelWindow";
+        text: "Polonium: Consume or Expel Window";
+        sequence: "";
+    }
+
+    function cycleColumnWidth() {
+        return cycleColumnWidthObj;
+    }
+    ShortcutHandler {
+        id: cycleColumnWidthObj;
+
+        name: "PoloniumCycleColumnWidth";
+        text: "Polonium: Cycle Column Preset Widths";
+        sequence: "";
+    }
     /*
     function getSwitchThreeColumn() {
         return switchThreeColumn;

@@ -1,4 +1,4 @@
-import { Window, Tile, ClientAreaOption, VirtualDesktop } from "kwin-api";
+import { Edge, Window, Tile, ClientAreaOption, VirtualDesktop } from "kwin-api";
 import {
     Event,
     PostEvent,
@@ -948,6 +948,24 @@ class Controller {
             }
         }
         return null;
+    }
+
+    neighborInDirection(window: Window, edge: Edge): Window | null {
+        for (const display of Display.generateWindow(window)) {
+            const neighbor = this.drivers
+                .get(display.toSymbol())
+                ?.neighborInDirection(window, edge);
+            if (neighbor != null) {
+                return neighbor;
+            }
+        }
+        return null;
+    }
+
+    lastFocusedTiledWindow(display: Display): Window | null {
+        const window =
+            this.getDriver(display)?.lastFocusedTiledWindow() ?? null;
+        return window !== null && this.windowExists(window) ? window : null;
     }
 
     virtualScreenGeometry(): QRect {
