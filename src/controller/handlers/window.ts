@@ -235,11 +235,17 @@ export class WindowHandler {
         this.wasTiledBeforeMove = ctrl().isWindowTiled(this.window) ?? false;
         const tile = this.window.tile;
         this.resizeSnapshot =
-            this.window.resize && tile !== null
+            this.window.resize &&
+            tile !== null &&
+            !ctrl().isScrollingManaged(this.window)
                 ? ctrl().snapshotTileSizes(tile)
                 : null;
     }
     interactiveMoveResizeStepped() {
+        // on scrolling displays the vendored signal manager owns move/resize
+        if (ctrl().isScrollingManaged(this.window)) {
+            return;
+        }
         if (
             !ctrl().isWindowTiled(this.window) ||
             !this.canBeTiled() ||

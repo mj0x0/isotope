@@ -15,6 +15,7 @@ import { Direction } from "../util";
 import { Borders, UltrawidePosition } from "../controller/config";
 import { updateTiles } from "./updatetiles";
 import { Display } from "../controller/event";
+import { ScrollingDriver } from "./scrolling";
 
 // the public surface the controller drives a display through
 export interface DriverInterface {
@@ -63,11 +64,14 @@ export function driverKindForEngine(engineType: TilingEngineType): DriverKind {
 export function createDriver(
     engineType: TilingEngineType,
     engineSettings?: object,
+    display?: Display,
 ): DriverInterface {
     if (engineType === TilingEngineType.Scrolling) {
-        // placeholder until the scrolling driver lands
-        console().log("scrolling driver not yet installed");
-        return new TileDriver(TilingEngineType.BTree);
+        if (display === undefined) {
+            console().error("scrolling driver requires a display");
+            return new TileDriver(TilingEngineType.BTree);
+        }
+        return new ScrollingDriver(display, engineSettings);
     }
     return new TileDriver(engineType, engineSettings);
 }

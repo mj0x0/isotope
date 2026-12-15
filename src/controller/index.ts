@@ -24,6 +24,8 @@ import { DriverInterface, createDriver, driverKindForEngine } from "../driver";
 import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
 import { Config, WindowRule, matchWindowRule } from "./config";
 import { TilingEngineType } from "../engine";
+import { initKiriGlobals, setKiriHost } from "../scroll/kiri/core";
+import { ScrollingDriver, createKiriHost } from "../driver/scrolling";
 
 class Controller {
     private workspace: Workspace;
@@ -486,6 +488,8 @@ class Controller {
                 );
                 const driver = createDriver(
                     config().engineForDesktop(display.desktop),
+                    undefined,
+                    display,
                 );
                 this.drivers.set(id, driver);
                 this.dbusHandler?.getSettings(display);
@@ -585,12 +589,15 @@ class Controller {
         engineType: TilingEngineType,
         engineSettings?: object,
     ): DriverInterface {
-        const newDriver = createDriver(engineType, engineSettings);
+        const newDriver = createDriver(engineType, engineSettings, display);
         for (const window of this.windowHandlers.keys()) {
             const tiled = oldDriver.isWindowTiled(window);
             if (tiled === undefined) {
                 continue;
             }
+            // release first: a scrolling driver's vendored states keep writing
+            // frameGeometry until destroyed
+            oldDriver.removeWindow(window);
             if (tiled) {
                 newDriver.addWindow(window);
             } else {
@@ -762,6 +769,55 @@ class Controller {
 
     getWindowHandler(window: Window): WindowHandler | undefined {
         return this.windowHandlers.get(window);
+    }
+
+    activeWindow(): Window | null {
+        return this.workspace.activeWindow;
+    }
+
+    scrollingDriverFor(window: Window): ScrollingDriver | null {
+        for (const display of Display.generateWindow(window)) {
+            const driver = this.drivers.get(display.toSymbol());
+            if (driver instanceof ScrollingDriver && driver.hasWindow(window)) {
+                return driver;
+            }
+        }
+        return null;
+    }
+
+    // a scrolling display's windows never hold a kwin tile; the vendored
+    // signal manager owns their interactive move/resize
+    isScrollingManaged(window: Window): boolean {
+        return this.scrollingDriverFor(window) !== null;
+    }
+
+    forEachScrollingDriver(f: (driver: ScrollingDriver) => void): void {
+        for (const [id, driver] of this.drivers) {
+            if (!(driver instanceof ScrollingDriver)) {
+                continue;
+            }
+            // a driver whose display is gone must not arrange
+            if (this.parseDisplay(id) === undefined) {
+                continue;
+            }
+            f(driver);
+        }
+    }
+
+    scheduleScrollingRebuild(): void {
+        for (const [id, driver] of this.drivers) {
+            if (!(driver instanceof ScrollingDriver)) {
+                continue;
+            }
+            const display = this.parseDisplay(id);
+            if (display === undefined) {
+                continue;
+            }
+            this.queueEvent(
+                { t: "updateTiles", display: display, rebuild: true },
+                true,
+            );
+        }
     }
 
     // only deltas act; removing a rule or float=false never retiles an open window
@@ -947,6 +1003,16 @@ export function initializeController(qmlApi: QmlApi, qmlObjects: QmlObjects) {
     consoleObj = new Console(qmlApi.console);
     qtObject = qmlApi.qt;
     console().debug("config -", JSON.stringify(config()));
+    // before any vendored kiri class is constructed; qmlRoot parents the
+    // Delayer timers, without it they silently no-op
+    initKiriGlobals({
+        workspace: qmlApi.workspace,
+        qt: qmlApi.qt,
+        kwin: qmlApi.kwin,
+        qmlRoot: qmlObjects.root,
+        log: (...args: unknown[]) => console().debug(...args),
+    });
+    setKiriHost(createKiriHost());
     controllerObj = new Controller(qmlApi, qmlObjects);
     controllerObj.adoptExistingWindows();
     // kwin re-reads script config on reconfigure, so a plain
