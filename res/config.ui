@@ -747,7 +747,169 @@
                </property>
               </widget>
              </item>
-             <item row="1" column="0" colspan="2">
+             <item row="1" column="0">
+              <widget class="QLabel" name="scrollingScrollerLabel">
+               <property name="text">
+                <string>Scroller</string>
+               </property>
+               <property name="toolTip">
+                <string>How the view follows the focused column.</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QComboBox" name="kcfg_ScrollingScroller">
+               <item>
+                <property name="text">
+                 <string>Lazy</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Centered</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>Grouped</string>
+                </property>
+               </item>
+               <item>
+                <property name="text">
+                 <string>On Overflow</string>
+                </property>
+               </item>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="scrollingCenterWhenFitsLabel">
+               <property name="text">
+                <string>Center Grid When It Fits</string>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QCheckBox" name="kcfg_ScrollingCenterWhenFits">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="scrollingAlwaysCenterSingleColumnLabel">
+               <property name="text">
+                <string>Always Center Single Column</string>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QCheckBox" name="kcfg_ScrollingAlwaysCenterSingleColumn">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="0">
+              <widget class="QLabel" name="scrollingMaximizeSingleColumnLabel">
+               <property name="text">
+                <string>Maximize Single Column</string>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="1">
+              <widget class="QCheckBox" name="kcfg_ScrollingMaximizeSingleColumn">
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="0">
+              <widget class="QLabel" name="scrollingPresetWidthsLabel">
+               <property name="text">
+                <string>Preset Widths</string>
+               </property>
+               <property name="toolTip">
+                <string>Comma-separated widths to cycle through, like 33.333%, 50%, 800px.</string>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="1">
+              <widget class="QLineEdit" name="kcfg_ScrollingPresetWidths">
+               <property name="toolTip">
+                <string>Comma-separated widths to cycle through, like 33.333%, 50%, 800px.</string>
+               </property>
+              </widget>
+             </item>
+             <item row="6" column="0">
+              <widget class="QLabel" name="scrollingColumnWidthStepLabel">
+               <property name="text">
+                <string>Column Width Step</string>
+               </property>
+              </widget>
+             </item>
+             <item row="6" column="1">
+              <widget class="QDoubleSpinBox" name="kcfg_ScrollingColumnWidthStep">
+               <property name="minimum">
+                <double>0.010000000000000</double>
+               </property>
+               <property name="maximum">
+                <double>0.500000000000000</double>
+               </property>
+               <property name="singleStep">
+                <double>0.010000000000000</double>
+               </property>
+               <property name="value">
+                <double>0.100000000000000</double>
+               </property>
+              </widget>
+             </item>
+             <item row="7" column="0">
+              <widget class="QLabel" name="scrollingWindowHeightStepLabel">
+               <property name="text">
+                <string>Window Height Step</string>
+               </property>
+              </widget>
+             </item>
+             <item row="7" column="1">
+              <widget class="QDoubleSpinBox" name="kcfg_ScrollingWindowHeightStep">
+               <property name="minimum">
+                <double>0.010000000000000</double>
+               </property>
+               <property name="maximum">
+                <double>0.500000000000000</double>
+               </property>
+               <property name="singleStep">
+                <double>0.010000000000000</double>
+               </property>
+               <property name="value">
+                <double>0.100000000000000</double>
+               </property>
+              </widget>
+             </item>
+             <item row="8" column="0">
+              <widget class="QLabel" name="scrollingManualScrollStepLabel">
+               <property name="text">
+                <string>Manual Scroll Step</string>
+               </property>
+              </widget>
+             </item>
+             <item row="8" column="1">
+              <widget class="QSpinBox" name="kcfg_ScrollingManualScrollStep">
+               <property name="suffix">
+                <string>px</string>
+               </property>
+               <property name="minimum">
+                <number>1</number>
+               </property>
+               <property name="maximum">
+                <number>10000</number>
+               </property>
+               <property name="value">
+                <number>200</number>
+               </property>
+              </widget>
+             </item>
+             <item row="9" column="0" colspan="2">
               <spacer name="scrollingSpacer">
                <property name="orientation">
                 <enum>Qt::Orientation::Vertical</enum>

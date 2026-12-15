@@ -38,9 +38,18 @@
         <entry name="PillarsInsertInActive" type="bool"><default>false</default></entry>
 
         <entry name="PagerPageWidth" type="double"><default>0.15</default></entry>
-        <entry name="ScrollingColumnWidth" type="double"><default>0.5</default></entry>
         <entry name="PagerSwapInsertSide" type="bool"><default>false</default></entry>
         <entry name="PagerRotateLayout" type="bool"><default>false</default></entry>
+
+        <entry name="ScrollingColumnWidth" type="double"><default>0.5</default></entry>
+        <entry name="ScrollingScroller" type="int"><default>0</default></entry>
+        <entry name="ScrollingCenterWhenFits" type="bool"><default>false</default></entry>
+        <entry name="ScrollingAlwaysCenterSingleColumn" type="bool"><default>false</default></entry>
+        <entry name="ScrollingMaximizeSingleColumn" type="bool"><default>false</default></entry>
+        <entry name="ScrollingPresetWidths" type="string"><default>33.333%, 50%, 66.667%</default></entry>
+        <entry name="ScrollingColumnWidthStep" type="double"><default>0.1</default></entry>
+        <entry name="ScrollingWindowHeightStep" type="double"><default>0.1</default></entry>
+        <entry name="ScrollingManualScrollStep" type="int"><default>200</default></entry>
 
         <entry name="RawRegex" type="bool"><default>false</default></entry>
         <entry name="IgnoreWindowClasses" type="string"><default>krunner, yakuake, kded, polkit, plasmashell, xwaylandvideobridge</default></entry>

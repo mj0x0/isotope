@@ -219,6 +219,127 @@ PlasmaCore.Dialog {
         }
 
         PC3.Label {
+            visible: root.hasProp("scroller");
+            text: "Scroller:";
+        }
+        PC3.ComboBox {
+            visible: root.hasProp("scroller");
+            textRole: "text";
+            valueRole: "value";
+            model: [
+                { text: "Lazy", value: 0 },
+                { text: "Centered", value: 1 },
+                { text: "Grouped", value: 2 },
+                { text: "On Overflow", value: 3 },
+            ];
+            currentIndex: indexOfValue(root.engineSettings.scroller ?? 0);
+            popup.y: height;
+            onActivated: (idx) => {
+                root.engineSettings.scroller = model[idx].value;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("centerWhenFits");
+            text: "Center Grid When It Fits:";
+        }
+        PC3.CheckBox {
+            visible: root.hasProp("centerWhenFits");
+            checked: root.engineSettings.centerWhenFits ?? false;
+            onClicked: {
+                root.engineSettings.centerWhenFits = !root.engineSettings.centerWhenFits;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            id: biggestLabel;
+            visible: root.hasProp("alwaysCenterSingleColumn");
+            text: "Always Center Single Column:";
+        }
+        PC3.CheckBox {
+            visible: root.hasProp("alwaysCenterSingleColumn");
+            checked: root.engineSettings.alwaysCenterSingleColumn ?? false;
+            onClicked: {
+                root.engineSettings.alwaysCenterSingleColumn = !root.engineSettings.alwaysCenterSingleColumn;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("maximizeSingleColumn");
+            text: "Maximize Single Column:";
+        }
+        PC3.CheckBox {
+            visible: root.hasProp("maximizeSingleColumn");
+            checked: root.engineSettings.maximizeSingleColumn ?? false;
+            onClicked: {
+                root.engineSettings.maximizeSingleColumn = !root.engineSettings.maximizeSingleColumn;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("presetWidths");
+            text: "Preset Widths:";
+        }
+        PC3.TextField {
+            visible: root.hasProp("presetWidths");
+            text: root.engineSettings.presetWidths ?? "";
+            onEditingFinished: {
+                root.engineSettings.presetWidths = this.text;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("columnWidthStep");
+            text: "Column Width Step %:";
+        }
+        PC3.SpinBox {
+            visible: root.hasProp("columnWidthStep");
+            from: 1;
+            to: 50;
+            value: root.engineSettings.columnWidthStep * 100 ?? 10;
+            onValueModified: {
+                root.engineSettings.columnWidthStep = this.value / 100;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("windowHeightStep");
+            text: "Window Height Step %:";
+        }
+        PC3.SpinBox {
+            visible: root.hasProp("windowHeightStep");
+            from: 1;
+            to: 50;
+            value: root.engineSettings.windowHeightStep * 100 ?? 10;
+            onValueModified: {
+                root.engineSettings.windowHeightStep = this.value / 100;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
+            visible: root.hasProp("manualScrollStep");
+            text: "Manual Scroll Step px:";
+        }
+        PC3.SpinBox {
+            visible: root.hasProp("manualScrollStep");
+            from: 1;
+            to: 10000;
+            stepSize: 10;
+            value: root.engineSettings.manualScrollStep ?? 200;
+            onValueModified: {
+                root.engineSettings.manualScrollStep = this.value;
+                root.saveSettingsFn();
+            }
+        }
+
+        PC3.Label {
             visible: root.hasProp("insertionStyle");
             text: "Insertion Style:";
         }
@@ -259,7 +380,6 @@ PlasmaCore.Dialog {
         }
 
         PC3.Label {
-            id: biggestLabel;
             visible: root.hasProp("insertInActive");
             text: "Insert in Active Tile:";
         }

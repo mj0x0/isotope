@@ -4,15 +4,19 @@ import type { DriverInterface } from "./index";
 import { config, console, controller as ctrl } from "../controller";
 import { Direction } from "../util";
 import { Display } from "../controller/event";
-import { Config, DragPolicy } from "../controller/config";
+import { Config, DragPolicy, ScrollingScroller } from "../controller/config";
 import {
+    CenterClamper,
+    CenteredScroller,
     ClientState,
     ClientWrapper,
     Desktop,
     EdgeClamper,
     FocusPassing,
     Grid,
+    GroupedScroller,
     LazyScroller,
+    OnOverflowScroller,
     PinManager,
     PresetWidths,
 } from "../scroll/kiri/core";
@@ -28,21 +32,64 @@ import type {
     World,
 } from "../scroll/kiri/core";
 
-// kiri's shipped defaults; phase 5 wires real settings
-const gapsInner = 16;
-const margin = 16;
 const dragStartDistance = 256;
 const presetWidthsDefault = "33.333%, 50%, 66.667%";
 
 interface ScrollingSettings {
     columnWidth: number;
+    scroller: ScrollingScroller;
+    centerWhenFits: boolean;
+    alwaysCenterSingleColumn: boolean;
+    maximizeSingleColumn: boolean;
+    presetWidths: string;
+    columnWidthStep: number;
+    windowHeightStep: number;
+    manualScrollStep: number;
 }
 
 function parseSettings(raw?: object): ScrollingSettings {
-    const cw = (raw as { columnWidth?: unknown } | undefined)?.columnWidth;
+    const r = (raw ?? {}) as Record<string, unknown>;
+    const share = (v: unknown, def: number): number =>
+        typeof v === "number" && v > 0 && v <= 1 ? v : def;
+    const bool = (v: unknown, def: boolean): boolean =>
+        typeof v === "boolean" ? v : def;
+    const scroller = r.scroller;
     return {
-        columnWidth: typeof cw === "number" && cw > 0 && cw <= 1 ? cw : 0.5,
+        columnWidth: share(r.columnWidth, 0.5),
+        scroller:
+            typeof scroller === "number" &&
+            Number.isInteger(scroller) &&
+            scroller >= ScrollingScroller.Lazy &&
+            scroller <= ScrollingScroller.OnOverflow
+                ? scroller
+                : ScrollingScroller.Lazy,
+        centerWhenFits: bool(r.centerWhenFits, false),
+        alwaysCenterSingleColumn: bool(r.alwaysCenterSingleColumn, false),
+        maximizeSingleColumn: bool(r.maximizeSingleColumn, false),
+        presetWidths:
+            typeof r.presetWidths === "string" && r.presetWidths.trim() !== ""
+                ? r.presetWidths
+                : presetWidthsDefault,
+        columnWidthStep: share(r.columnWidthStep, 0.1),
+        windowHeightStep: share(r.windowHeightStep, 0.1),
+        manualScrollStep:
+            typeof r.manualScrollStep === "number" && r.manualScrollStep >= 1
+                ? Math.round(r.manualScrollStep)
+                : 200,
     };
+}
+
+function createScroller(kind: ScrollingScroller): Desktop.Scroller {
+    switch (kind) {
+        case ScrollingScroller.Centered:
+            return new CenteredScroller();
+        case ScrollingScroller.Grouped:
+            return new GroupedScroller();
+        case ScrollingScroller.OnOverflow:
+            return new OnOverflowScroller();
+        default:
+            return new LazyScroller();
+    }
 }
 
 function asKiriClient(window: KwinWindow): KwinClient {
@@ -60,14 +107,11 @@ interface ScrollingWindowState {
 
 export class ScrollingDriver implements DriverInterface {
     private settings: ScrollingSettings;
+    private settingsOverridden: boolean;
     private readonly kiriDesktop: Desktop;
     private readonly passer = new FocusPassing.Passer();
-    private readonly presetWidths = new PresetWidths(
-        presetWidthsDefault,
-        gapsInner,
-    );
-    private readonly scroller = new LazyScroller();
-    private readonly clamper = new EdgeClamper(true);
+    // assigned by buildProfile, which the Desktop constructor pulls through
+    private presetWidths!: PresetWidths;
     private windowMap: Map<KwinWindow, ScrollingWindowState> = new Map();
     private untiledWindows: Set<KwinWindow> = new Set();
     private savedActiveWindow: KwinWindow | null = null;
@@ -102,6 +146,7 @@ export class ScrollingDriver implements DriverInterface {
     };
 
     constructor(display: Display, engineSettings?: object) {
+        this.settingsOverridden = engineSettings !== undefined;
         this.settings = parseSettings(
             engineSettings ?? config().scrollingSettings,
         );
@@ -122,24 +167,43 @@ export class ScrollingDriver implements DriverInterface {
         if (this.profileCache !== null && this.profileConfig === conf) {
             return this.profileCache;
         }
+        // a config reload refreshes the defaults unless dbus/the settings
+        // dialog pinned per-display values
+        if (this.profileConfig !== conf && !this.settingsOverridden) {
+            this.settings = parseSettings(conf.scrollingSettings);
+        }
         this.profileConfig = conf;
+        const s = this.settings;
+        try {
+            this.presetWidths = new PresetWidths(s.presetWidths, conf.tileGap);
+        } catch (e) {
+            console().warn("invalid preset widths:", s.presetWidths);
+            this.presetWidths = new PresetWidths(
+                presetWidthsDefault,
+                conf.tileGap,
+            );
+        }
         this.profileCache = {
             desktop: {
-                marginTop: margin,
-                marginBottom: margin,
-                marginLeft: margin,
-                marginRight: margin,
-                alwaysCenterSingleColumn: false,
-                maximizeSingleColumn: false,
+                marginTop: 0,
+                marginBottom: 0,
+                marginLeft: 0,
+                marginRight: 0,
+                alwaysCenterSingleColumn: s.alwaysCenterSingleColumn,
+                maximizeSingleColumn: s.maximizeSingleColumn,
                 gestureScroll: false,
                 gestureScrollInvert: false,
                 gestureScrollStep: 1920,
-                scroller: this.scroller,
-                clamper: this.clamper,
+                scroller: createScroller(s.scroller),
+                clamper:
+                    s.scroller === ScrollingScroller.Centered ||
+                    s.scroller === ScrollingScroller.Grouped
+                        ? new CenterClamper()
+                        : new EdgeClamper(s.centerWhenFits),
             },
             layout: {
-                gapsInnerHorizontal: gapsInner,
-                gapsInnerVertical: gapsInner,
+                gapsInnerHorizontal: conf.tileGap,
+                gapsInnerVertical: conf.tileGap,
                 offScreenOpacity: 1,
                 tabbedColumnsByDefault: false,
                 tabIndicatorEnabled: false,
@@ -165,12 +229,11 @@ export class ScrollingDriver implements DriverInterface {
     }
 
     private defaultColumnWidth(): number {
+        const gap = config().tileGap;
         const area = this.kiriDesktop.tilingArea.width;
         return Math.max(
             1,
-            Math.floor(
-                (area + gapsInner) * this.settings.columnWidth - gapsInner,
-            ),
+            Math.floor((area + gap) * this.settings.columnWidth - gap),
         );
     }
 
@@ -206,11 +269,17 @@ export class ScrollingDriver implements DriverInterface {
         }
         if (engineSettings !== undefined) {
             this.settings = parseSettings(engineSettings);
+            this.settingsOverridden = true;
+            this.profileCache = null;
+            this.kiriDesktop.arrange();
         }
     }
 
     resetTilingEngine(_defaultEngine?: TilingEngineType): void {
         this.settings = parseSettings(config().scrollingSettings);
+        this.settingsOverridden = false;
+        this.profileCache = null;
+        this.kiriDesktop.arrange();
     }
 
     getEngineType(): TilingEngineType {
@@ -218,7 +287,19 @@ export class ScrollingDriver implements DriverInterface {
     }
 
     getEngineSettings(): object {
-        return { columnWidth: this.settings.columnWidth };
+        // no object spread: qmlcachegen's parser rejects it
+        const s = this.settings;
+        return {
+            columnWidth: s.columnWidth,
+            scroller: s.scroller,
+            centerWhenFits: s.centerWhenFits,
+            alwaysCenterSingleColumn: s.alwaysCenterSingleColumn,
+            maximizeSingleColumn: s.maximizeSingleColumn,
+            presetWidths: s.presetWidths,
+            columnWidthStep: s.columnWidthStep,
+            windowHeightStep: s.windowHeightStep,
+            manualScrollStep: s.manualScrollStep,
+        };
     }
 
     hasWindow(kwinWindow: KwinWindow): boolean {
@@ -572,7 +653,9 @@ function resizeEdgeDoubleClick(
                 target = window.client.preferredWidth;
             }
             if (target === undefined) {
-                target = Math.floor((desktop.tilingArea.width - gapsInner) / 2);
+                target = Math.floor(
+                    (desktop.tilingArea.width - config().tileGap) / 2,
+                );
             }
             column.widthBeforeMaximize = undefined;
             column.setWidth(target, true, false, true);

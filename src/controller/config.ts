@@ -41,6 +41,12 @@ export enum UltrawidePosition {
     Left,
     Right,
 }
+export enum ScrollingScroller {
+    Lazy = 0,
+    Centered,
+    Grouped,
+    OnOverflow,
+}
 
 export class Config {
     readonly rebuildDelay: number;
@@ -141,6 +147,17 @@ export class Config {
         };
         this.scrollingSettings = {
             columnWidth: rc("ScrollingColumnWidth", 0.5),
+            scroller: rc("ScrollingScroller", ScrollingScroller.Lazy),
+            centerWhenFits: rc("ScrollingCenterWhenFits", false),
+            alwaysCenterSingleColumn: rc(
+                "ScrollingAlwaysCenterSingleColumn",
+                false,
+            ),
+            maximizeSingleColumn: rc("ScrollingMaximizeSingleColumn", false),
+            presetWidths: rc("ScrollingPresetWidths", "33.333%, 50%, 66.667%"),
+            columnWidthStep: rc("ScrollingColumnWidthStep", 0.1),
+            windowHeightStep: rc("ScrollingWindowHeightStep", 0.1),
+            manualScrollStep: rc("ScrollingManualScrollStep", 200),
         };
 
         this.ultrawideSingleWindow = rc("UltrawideSingleWindow", false);
