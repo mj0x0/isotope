@@ -93,6 +93,7 @@ PlasmaCore.Dialog {
                 { text: "Three Column", value: 2 },
                 { text: "Pillars", value: 3 },
                 { text: "Pager", value: 4 },
+                { text: "Scrolling", value: 6 },
             ];
             currentIndex: indexOfValue(root.engineType);
             popup.y: height;
@@ -203,11 +204,11 @@ PlasmaCore.Dialog {
         }
 
         PC3.Label {
-            visible: false && root.hasProp("columnWidth");
+            visible: root.hasProp("columnWidth");
             text: "Column Width %:";
         }
         PC3.SpinBox {
-            visible: false && root.hasProp("columnWidth");
+            visible: root.hasProp("columnWidth");
             from: 20;
             to: 100;
             value: root.engineSettings.columnWidth * 100 ?? 50;

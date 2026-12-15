@@ -13,7 +13,6 @@ import { ThreeColumnEngine } from "./layouts/threecolumn";
 import { PillarEngine } from "./layouts/pillars";
 import { PagerEngine } from "./layouts/pager";
 import { KwinEngine } from "./layouts/kwin";
-import { ScrollingEngine } from "./layouts/scrolling";
 
 export { Window, Tile, Direction, LayoutDirection };
 
@@ -58,9 +57,6 @@ export class TilingEngine {
             case TilingEngineType.KWin:
                 this.engine = new KwinEngine();
                 break;
-            case TilingEngineType.Scrolling:
-                this.engine = new ScrollingEngine();
-                break;
             default:
                 console().warn("Invalid tiling engine type", type);
                 this.engineType = TilingEngineType.BTree;
@@ -73,17 +69,6 @@ export class TilingEngine {
 
     getEngineSettings(): object {
         return this.engine.getEngineSettings();
-    }
-    offscreenWindows(): Window[] {
-        return this.engine.offscreenWindows?.() ?? [];
-    }
-    offscreenWindowsSided(): { left: Window[]; right: Window[] } {
-        return (
-            this.engine.offscreenWindowsSided?.() ?? {
-                left: [],
-                right: this.offscreenWindows(),
-            }
-        );
     }
     neighborWindow(window: Window, forward: boolean): Window | null {
         return this.engine.neighborWindow?.(window, forward) ?? null;

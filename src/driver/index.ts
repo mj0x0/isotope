@@ -54,15 +54,21 @@ export const enum DriverKind {
     Scrolling,
 }
 
-export function driverKindForEngine(_engineType: TilingEngineType): DriverKind {
-    // every engine still rides the tile driver; scrolling splits off later
-    return DriverKind.Tile;
+export function driverKindForEngine(engineType: TilingEngineType): DriverKind {
+    return engineType === TilingEngineType.Scrolling
+        ? DriverKind.Scrolling
+        : DriverKind.Tile;
 }
 
 export function createDriver(
     engineType: TilingEngineType,
     engineSettings?: object,
 ): DriverInterface {
+    if (engineType === TilingEngineType.Scrolling) {
+        // placeholder until the scrolling driver lands
+        console().log("scrolling driver not yet installed");
+        return new TileDriver(TilingEngineType.BTree);
+    }
     return new TileDriver(engineType, engineSettings);
 }
 
@@ -221,50 +227,6 @@ export class TileDriver implements DriverInterface {
                 if (kwinWindow.tile !== kwinTile) kwinTile.manage(kwinWindow);
                 reassertWindowGeometry(kwinWindow, kwinTile, display);
                 tiledWindows.add(kwinWindow);
-            }
-        }
-        // park windows the engine scrolled off screen instead of untiling
-        // them - just past the virtual screen edge, where kwin draws nothing
-        const sided = this.tilingEngine.offscreenWindowsSided();
-        if (sided.left.length > 0 || sided.right.length > 0) {
-            const screen = ctrl().virtualScreenGeometry();
-            const parkRight = screen.x + screen.width + 300;
-            for (const [toLeft, group] of [
-                [true, sided.left],
-                [false, sided.right],
-            ] as const) {
-                for (const engineWindow of group) {
-                    const kwinWindow = invertedWindowMap.get(engineWindow);
-                    if (kwinWindow === undefined) {
-                        continue;
-                    }
-                    this.untiledWindows.delete(kwinWindow);
-                    tiledWindows.add(kwinWindow);
-                    if (
-                        kwinWindow.fullScreen ||
-                        ctrl().isWindowMaximized(kwinWindow)
-                    ) {
-                        continue;
-                    }
-                    if (
-                        kwinWindow.tile != null &&
-                        this.tileMap.has(kwinWindow.tile)
-                    ) {
-                        kwinWindow.tile.unmanage(kwinWindow);
-                    }
-                    const geo = kwinWindow.frameGeometry;
-                    const target = toLeft
-                        ? screen.x - 300 - geo.width
-                        : parkRight;
-                    if (toLeft ? geo.x > target : geo.x < target) {
-                        kwinWindow.frameGeometry = qt().rect(
-                            target,
-                            geo.y,
-                            geo.width,
-                            geo.height,
-                        );
-                    }
-                }
             }
         }
         // untile windows that aren't tiled

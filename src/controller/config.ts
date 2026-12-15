@@ -271,6 +271,7 @@ const engineNames: Record<string, TilingEngineType> = {
     pillars: TilingEngineType.Pillars,
     pager: TilingEngineType.Pager,
     kwin: TilingEngineType.KWin,
+    scrolling: TilingEngineType.Scrolling,
 };
 
 // "1:half, web:pager" - numbers match x11DesktopNumber, anything else the
