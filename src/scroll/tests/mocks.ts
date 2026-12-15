@@ -7,6 +7,7 @@
 // controller reads (rootTile, activityAdded/Removed, outputChanged,
 // onAllDesktops, specialWindow, x11DesktopNumber).
 
+import { LayoutDirection } from "kwin-api";
 import { ClientAreaOption, MaximizedMode } from "../kiri/core";
 import type {
     KwinClient,
@@ -338,6 +339,10 @@ export class MockQt {
         return new MockQmlRect(x, y, width, height);
     }
 
+    public size(width: number, height: number): MockQmlSize {
+        return new MockQmlSize(width, height);
+    }
+
     public createQmlObject(qml: string, _parent: unknown): unknown {
         if (qml.includes("Timer")) {
             return new MockQmlTimer();
@@ -347,24 +352,95 @@ export class MockQt {
     }
 }
 
-// the root tile of a (output, desktop) pair; the scrolling driver only clears
-// its children, native tiles never exist on a scrolling display
+// the root tile of a (output, desktop) pair and its children. split and the
+// relativeGeometry setter are store-the-rect versions of KWin's edge-moving
+// ones: buildLayout's final reverse sizing pass makes the result exact anyway
 export class MockRootTile {
     public readonly __brand = "Tile";
     public readonly tiles: MockRootTile[] = [];
     public readonly windows: MockKwinClient[] = [];
-    public readonly parent: MockRootTile | null = null;
+    public parent: MockRootTile | null;
     public padding = 0;
+    public layoutDirection = LayoutDirection.Floating;
+    public relativeGeometry: MockQmlRect;
+    public readonly relativeGeometryChanged = new MockQSignal<[]>();
+    public readonly childTilesChanged = new MockQSignal<[]>();
+
+    constructor(
+        parent: MockRootTile | null = null,
+        relativeGeometry: MockQmlRect = new MockQmlRect(0, 0, 1, 1),
+    ) {
+        this.parent = parent;
+        this.relativeGeometry = relativeGeometry;
+    }
 
     public get absoluteGeometry(): MockQmlRect {
-        return screen;
+        const rel = this.relativeGeometry;
+        return new MockQmlRect(
+            screen.x + rel.x * screen.width,
+            screen.y + rel.y * screen.height,
+            rel.width * screen.width,
+            rel.height * screen.height,
+        );
+    }
+
+    // like KWin: a leaf whose parent flows the same way halves and gains a
+    // sibling; any other tile gains two children covering it
+    public split(direction: LayoutDirection): void {
+        const geo = this.relativeGeometry.clone();
+        const horizontal = direction === LayoutDirection.Horizontal;
+        const first = new MockQmlRect(
+            geo.x,
+            geo.y,
+            horizontal ? geo.width / 2 : geo.width,
+            horizontal ? geo.height : geo.height / 2,
+        );
+        const second = new MockQmlRect(
+            horizontal ? geo.x + geo.width / 2 : geo.x,
+            horizontal ? geo.y : geo.y + geo.height / 2,
+            first.width,
+            first.height,
+        );
+        if (this.parent !== null && this.parent.layoutDirection === direction) {
+            this.relativeGeometry = first;
+            const sibling = new MockRootTile(this.parent, second);
+            this.parent.tiles.splice(
+                this.parent.tiles.indexOf(this) + 1,
+                0,
+                sibling,
+            );
+        } else {
+            this.layoutDirection = direction;
+            this.tiles.push(
+                new MockRootTile(this, first),
+                new MockRootTile(this, second),
+            );
+        }
+    }
+
+    public manage(window: MockKwinClient): void {
+        window.tile = this;
+    }
+
+    public unmanage(window: MockKwinClient): void {
+        if (window.tile === this) {
+            window.tile = null;
+        }
     }
 
     public pick(_point: QmlPoint): MockRootTile | null {
         return null;
     }
 
-    public remove(): void {}
+    public remove(): void {
+        if (this.parent === null) {
+            return;
+        }
+        const index = this.parent.tiles.indexOf(this);
+        if (index >= 0) {
+            this.parent.tiles.splice(index, 1);
+        }
+    }
 }
 
 function fixedByRefusal(asked: MockQmlRect, old: MockQmlRect): boolean {

@@ -7,5 +7,6 @@ import "./flows/consumeExpel";
 import "./flows/presetWidths";
 import "./flows/fullscreenMaximize";
 import "./flows/settingsReload";
+import "./flows/desktopEngines";
 
 tests.run();

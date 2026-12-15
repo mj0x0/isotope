@@ -105,6 +105,10 @@ export interface Harness {
     activate(client: MockKwinClient): void;
     close(client: MockKwinClient, kwinRefocus?: boolean): void;
     reload(mutate: (conf: Record<string, unknown>) => void): void;
+    rulesFile(dump: {
+        rules?: Record<string, Record<string, string>>;
+        desktops?: Record<string, string>;
+    }): void;
     saveEngineSettings(engineSettings: object): void;
     resetEngineSettings(): void;
     columnWidth(share: number): number;
@@ -166,6 +170,7 @@ export function init(
         resetSettings: new MockQSignal<[VirtualDesktop, Activity, Output]>(),
     };
 
+    const rulesLoaded = new MockQSignal<[string]>();
     const qmlObjects = {
         root: {},
         eventTimer: new MockEventTimer(pending),
@@ -175,7 +180,7 @@ export function init(
         dbus: {},
         rules: {
             load: () => {},
-            loaded: new MockQSignal<[string]>(),
+            loaded: rulesLoaded,
             unavailable: new MockQSignal<[]>(),
         },
     } as unknown as QmlObjects;
@@ -256,6 +261,17 @@ export function init(
         reload: (mutate) => {
             mutate(conf);
             configChanged.fire();
+            settle();
+        },
+        // what the plasmashell dump delivers, both at startup and when the
+        // file watcher re-reads an edited poloniumrulesrc
+        rulesFile: (dump) => {
+            rulesLoaded.fire(
+                JSON.stringify({
+                    rules: dump.rules ?? {},
+                    desktops: dump.desktops ?? {},
+                }),
+            );
             settle();
         },
         saveEngineSettings: (engineSettings) => {
