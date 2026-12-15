@@ -194,7 +194,13 @@ export function init(
     settle();
 
     const gap = typeof conf.TileGap === "number" ? conf.TileGap : 4;
-    Assert.setContext(screen, gap, gap);
+    const tilingArea = new MockQmlRect(
+        screen.x + gap,
+        screen.y + gap,
+        screen.width - 2 * gap,
+        screen.height - 2 * gap,
+    );
+    Assert.setContext(tilingArea, gap, gap);
 
     const display = () =>
         [
@@ -207,7 +213,7 @@ export function init(
         workspace: workspace,
         qt: qt,
         gap: gap,
-        tilingArea: screen,
+        tilingArea: tilingArea,
         settle: settle,
         fire: (name) => {
             const signal = shortcuts.signals.get(name);
@@ -268,7 +274,8 @@ export function init(
             settingsQml.resetSettings.fire(desktop, activity, output);
             settle();
         },
-        columnWidth: (share) => Math.floor((screen.width + gap) * share - gap),
+        columnWidth: (share) =>
+            Math.floor((tilingArea.width + gap) * share - gap),
         xs: (clients) =>
             clients.map((client) => client.getActualFrameGeometry().x),
         byX: (clients) =>

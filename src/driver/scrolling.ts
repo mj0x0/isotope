@@ -185,10 +185,10 @@ export class ScrollingDriver implements DriverInterface {
         }
         this.profileCache = {
             desktop: {
-                marginTop: 0,
-                marginBottom: 0,
-                marginLeft: 0,
-                marginRight: 0,
+                marginTop: conf.tileGap,
+                marginBottom: conf.tileGap,
+                marginLeft: conf.tileGap,
+                marginRight: conf.tileGap,
                 alwaysCenterSingleColumn: s.alwaysCenterSingleColumn,
                 maximizeSingleColumn: s.maximizeSingleColumn,
                 gestureScroll: false,

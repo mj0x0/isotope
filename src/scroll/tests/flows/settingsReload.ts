@@ -1,39 +1,52 @@
 // Live config reload: buildProfile rebuilds on Config identity, so gap
 // changes apply to the open strip while column widths only affect new
-// windows.
+// windows; margins follow the gap and re-anchor the open strip live.
 
 import { tests } from "../runner";
 import * as Assert from "../assert";
 import { init } from "../harness";
 import { rectRight } from "../mocks";
 
-tests.register("TileGap reload spaces new placements only", 10, () => {
-    // column x positions bake the gap in when a column is added or moved
-    // (Grid.columnsSetX); a reload alone does not re-space the open strip
+tests.register("TileGap reload re-spaces the strip via margins", 10, () => {
+    // margins follow TileGap, so a reload changes the tiling area; the area
+    // change re-anchors the strip (Grid.columnsSetX) with the new gap
     const h = init();
     const width = h.columnWidth(0.5);
     const [a, b] = h.open(300, 300);
-    Assert.equal(b.getActualFrameGeometry().x, width + h.gap);
+    Assert.equal(b.getActualFrameGeometry().x, h.tilingArea.x + width + h.gap);
 
+    const ng = 10;
+    const screenRight = h.tilingArea.x + h.tilingArea.width + h.gap;
+    const screenBottom = h.tilingArea.y + h.tilingArea.height + h.gap;
     h.reload((conf) => {
-        conf.TileGap = 10;
+        conf.TileGap = ng;
     });
-    Assert.equal(a.getActualFrameGeometry().width, width, {
-        message: "existing column widths stay",
+    const ga = a.getActualFrameGeometry();
+    const gb = b.getActualFrameGeometry();
+    Assert.equal(ga.width, width, { message: "existing column widths stay" });
+    Assert.equal(ga.y, h.tilingArea.y - h.gap + ng, {
+        message: "new top margin applies live",
     });
-    Assert.equal(b.getActualFrameGeometry().x, width + h.gap, {
-        message: "the strip keeps its old spacing until columns move",
+    Assert.equal(ga.height, screenBottom - ng - ga.y, {
+        message: "new bottom margin applies live",
+    });
+    Assert.equal(gb.x - rectRight(ga), ng, {
+        message: "existing columns re-space with the new gap",
+    });
+    Assert.equal(rectRight(gb), screenRight - ng, {
+        message: "the view re-clamps to keep the focused column flush",
     });
 
+    const newArea = h.tilingArea.width + 2 * h.gap - 2 * ng;
     const [c] = h.open();
     Assert.equal(
         c.getActualFrameGeometry().width,
-        Math.floor((h.tilingArea.width + 10) * 0.5 - 10),
+        Math.floor((newArea + ng) * 0.5 - ng),
         { message: "a new column is sized with the new gap" },
     );
     Assert.equal(
         c.getActualFrameGeometry().x - rectRight(b.getActualFrameGeometry()),
-        10,
+        ng,
         { message: "a new column is spaced with the new gap" },
     );
 });
