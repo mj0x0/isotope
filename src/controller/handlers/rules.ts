@@ -1,5 +1,5 @@
 import { config, console, controller as ctrl } from "..";
-import { WindowRule, compileWindowRule } from "../config";
+import { WindowRule, compileWindowRule, parseDesktopEngines } from "../config";
 import { Rules as RulesQml } from "../../extern";
 
 export class RulesHandler {
@@ -47,7 +47,8 @@ export class RulesHandler {
             );
             return;
         }
-        const sections = parsed as Record<string, unknown>;
+        const dump = parsed as Record<string, unknown>;
+        const sections = asSection(dump["rules"]);
         const rules: WindowRule[] = [];
         // object order is the dump's enumeration order - alphabetical from kconfig
         for (const name of Object.keys(sections)) {
@@ -79,6 +80,36 @@ export class RulesHandler {
             }
         }
         ctrl().rulesChanged(rules);
-        console().log("rules file:", rules.length, "rule(s)");
+
+        const desktops = asSection(dump["desktops"]);
+        const entries: [string, string][] = [];
+        for (const key of Object.keys(desktops)) {
+            entries.push([key, String(desktops[key])]);
+        }
+        const parsedEngines = parseDesktopEngines(entries);
+        if (parsedEngines.invalid.length > 0) {
+            console().warn(
+                "rules file: invalid desktop engine entries skipped:",
+                parsedEngines.invalid.join(", "),
+            );
+        }
+        ctrl().desktopEnginesChanged(parsedEngines.maps);
+
+        const engineCount =
+            parsedEngines.maps.byName.size + parsedEngines.maps.byNumber.size;
+        console().log(
+            "rules file:",
+            rules.length,
+            "rule(s),",
+            engineCount,
+            "desktop engine(s)",
+        );
     }
+}
+
+function asSection(value: unknown): Record<string, unknown> {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) {
+        return {};
+    }
+    return value as Record<string, unknown>;
 }

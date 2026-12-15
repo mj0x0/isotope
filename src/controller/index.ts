@@ -22,7 +22,12 @@ import { Direction, directionFromPoint, Queue } from "../util";
 import { Console } from "./console";
 import { DriverInterface, createDriver, driverKindForEngine } from "../driver";
 import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
-import { Config, WindowRule, matchWindowRule } from "./config";
+import {
+    Config,
+    DesktopEngineMaps,
+    WindowRule,
+    matchWindowRule,
+} from "./config";
 import { TilingEngineType } from "../engine";
 import { initKiriGlobals, setKiriHost } from "../scroll/kiri/core";
 import { ScrollingDriver, createKiriHost } from "../driver/scrolling";
@@ -487,7 +492,7 @@ class Controller {
                     display.toString(),
                 );
                 const driver = createDriver(
-                    config().engineForDesktop(display.desktop),
+                    desktopEngine(display.desktop),
                     undefined,
                     display,
                 );
@@ -620,7 +625,7 @@ class Controller {
         }
         const oldEngine = driver.getEngineType();
         const oldSettings = JSON.stringify(driver.getEngineSettings());
-        const defaultEngine = config().engineForDesktop(display.desktop);
+        const defaultEngine = desktopEngine(display.desktop);
         let newDriver = driver;
         if (
             driverKindForEngine(defaultEngine) !==
@@ -820,6 +825,33 @@ class Controller {
         }
     }
 
+    // a file edit is explicit: a changed resolution applies even over a
+    // dbus/dialog override, and a removed entry falls back the same way
+    desktopEnginesChanged(maps: DesktopEngineMaps) {
+        const old = fileDesktopEnginesObj;
+        fileDesktopEnginesObj = maps;
+        for (const id of this.drivers.keys()) {
+            const display = this.parseDisplay(id);
+            if (display === undefined) {
+                continue;
+            }
+            const engine = resolveDesktopEngine(maps, display.desktop);
+            if (engine === resolveDesktopEngine(old, display.desktop)) {
+                continue;
+            }
+            // forcePush: queueEvent drops events while a pass is running
+            this.queueEvent(
+                {
+                    t: "changeEngine",
+                    display: display,
+                    engineType: engine,
+                    noDBusUpdate: true,
+                },
+                true,
+            );
+        }
+    }
+
     // only deltas act; removing a rule or float=false never retiles an open window
     rulesChanged(rules: WindowRule[]) {
         fileRulesObj = rules;
@@ -1003,6 +1035,23 @@ let consoleObj: Console;
 let configObj: Config;
 let qtObject: Qt;
 let fileRulesObj: WindowRule[] | null = null;
+let fileDesktopEnginesObj: DesktopEngineMaps | null = null;
+
+function resolveDesktopEngine(
+    maps: DesktopEngineMaps | null,
+    desktop: VirtualDesktop,
+): TilingEngineType {
+    return (
+        maps?.byName.get(desktop.name.trim().toLowerCase()) ??
+        maps?.byNumber.get(desktop.x11DesktopNumber) ??
+        config().engineForDesktop(desktop)
+    );
+}
+
+// file [desktops] wins; kwinrc EngineForDesktops then DefaultEngine below it
+export function desktopEngine(desktop: VirtualDesktop): TilingEngineType {
+    return resolveDesktopEngine(fileDesktopEnginesObj, desktop);
+}
 
 // the file layer wins entirely; kwinrc rules only when no file section matches
 export function windowRuleFor(
@@ -1017,6 +1066,9 @@ export function windowRuleFor(
 }
 
 export function initializeController(qmlApi: QmlApi, qmlObjects: QmlObjects) {
+    // a fresh controller must not inherit a previous run's file layer
+    fileRulesObj = null;
+    fileDesktopEnginesObj = null;
     configObj = new Config(qmlApi.kwin);
     consoleObj = new Console(qmlApi.console);
     qtObject = qmlApi.qt;

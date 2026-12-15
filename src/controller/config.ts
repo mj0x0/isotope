@@ -291,24 +291,23 @@ const engineNames: Record<string, TilingEngineType> = {
     scrolling: TilingEngineType.Scrolling,
 };
 
-// "1:half, web:pager" - numbers match x11DesktopNumber, anything else the
-// desktop name; names win when both match
-function parseEngineForDesktops(raw: string): {
+export interface DesktopEngineMaps {
     byName: Map<string, TilingEngineType>;
     byNumber: Map<number, TilingEngineType>;
+}
+
+// keys match x11DesktopNumber when numeric, the desktop name otherwise (names
+// win when both match); values are engine names or numeric engine values
+export function parseDesktopEngines(entries: Iterable<[string, string]>): {
+    maps: DesktopEngineMaps;
+    invalid: string[];
 } {
     const byName = new Map<string, TilingEngineType>();
     const byNumber = new Map<number, TilingEngineType>();
-    for (const token of raw.split(",")) {
-        const sep = token.lastIndexOf(":");
-        if (sep === -1) {
-            continue;
-        }
-        const key = token.slice(0, sep).trim();
-        const engineKey = token
-            .slice(sep + 1)
-            .trim()
-            .toLowerCase();
+    const invalid: string[] = [];
+    for (const [rawKey, value] of entries) {
+        const key = rawKey.trim();
+        const engineKey = value.trim().toLowerCase();
         let engine: TilingEngineType | undefined = engineNames[engineKey];
         if (engine === undefined && /^\d+$/.test(engineKey)) {
             const n = parseInt(engineKey);
@@ -317,6 +316,7 @@ function parseEngineForDesktops(raw: string): {
             }
         }
         if (engine === undefined || key.length === 0) {
+            invalid.push(rawKey.trim());
             continue;
         }
         if (/^\d+$/.test(key)) {
@@ -325,7 +325,19 @@ function parseEngineForDesktops(raw: string): {
             byName.set(key.toLowerCase(), engine);
         }
     }
-    return { byName, byNumber };
+    return { maps: { byName: byName, byNumber: byNumber }, invalid: invalid };
+}
+
+function parseEngineForDesktops(raw: string): DesktopEngineMaps {
+    const entries: [string, string][] = [];
+    for (const token of raw.split(",")) {
+        const sep = token.lastIndexOf(":");
+        if (sep === -1) {
+            continue;
+        }
+        entries.push([token.slice(0, sep), token.slice(sep + 1)]);
+    }
+    return parseDesktopEngines(entries).maps;
 }
 
 function parseWindowRules(raw: string, rawRegex: boolean): WindowRule[] {
