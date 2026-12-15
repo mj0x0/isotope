@@ -20,7 +20,7 @@ import {
 } from "./handlers";
 import { Direction, directionFromPoint, Queue } from "../util";
 import { Console } from "./console";
-import { Driver } from "../driver";
+import { DriverInterface, createDriver, driverKindForEngine } from "../driver";
 import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
 import { Config, WindowRule, matchWindowRule } from "./config";
 import { TilingEngineType } from "../engine";
@@ -34,7 +34,7 @@ class Controller {
     private eventTimer: QTimer;
     private processingEvents: boolean = false;
 
-    private drivers: Map<DisplaySymbol, Driver> = new Map();
+    private drivers: Map<DisplaySymbol, DriverInterface> = new Map();
 
     private windowHandlers: Map<Window, WindowHandler> = new Map();
     private previousDisplays: Map<Window, Display[]> = new Map();
@@ -484,7 +484,7 @@ class Controller {
                     "adding driver for display",
                     display.toString(),
                 );
-                const driver = new Driver(
+                const driver = createDriver(
                     config().engineForDesktop(display.desktop),
                 );
                 this.drivers.set(id, driver);
@@ -544,11 +544,28 @@ class Controller {
         }
         const oldEngine = driver.getEngineType();
         const oldSettings = JSON.stringify(driver.getEngineSettings());
-        driver.changeTilingEngine(engineType, engineSettings);
+        let newDriver = driver;
+        if (
+            engineType !== undefined &&
+            driverKindForEngine(engineType) !== driverKindForEngine(oldEngine)
+        ) {
+            newDriver = this.replaceDriver(
+                display,
+                driver,
+                engineType,
+                engineSettings,
+            );
+        } else {
+            driver.changeTilingEngine(engineType, engineSettings);
+        }
         // only rebuild if something changed
-        const engine = driver.getEngineType();
-        const settings = driver.getEngineSettings();
-        if (oldEngine === engine && oldSettings === JSON.stringify(settings)) {
+        const engine = newDriver.getEngineType();
+        const settings = newDriver.getEngineSettings();
+        if (
+            newDriver === driver &&
+            oldEngine === engine &&
+            oldSettings === JSON.stringify(settings)
+        ) {
             return [];
         }
         if (this.settingsHandler.isVisible()) {
@@ -558,6 +575,30 @@ class Controller {
             this.dbusHandler?.setSettings(display, engine, settings);
         }
         return [display];
+    }
+
+    // a kind switch needs a different driver class, so the display's windows
+    // are re-adopted by a fresh driver instead of swapping engines in place
+    private replaceDriver(
+        display: Display,
+        oldDriver: DriverInterface,
+        engineType: TilingEngineType,
+        engineSettings?: object,
+    ): DriverInterface {
+        const newDriver = createDriver(engineType, engineSettings);
+        for (const window of this.windowHandlers.keys()) {
+            const tiled = oldDriver.isWindowTiled(window);
+            if (tiled === undefined) {
+                continue;
+            }
+            if (tiled) {
+                newDriver.addWindow(window);
+            } else {
+                newDriver.addWindowUntiled(window);
+            }
+        }
+        this.drivers.set(display.toSymbol(), newDriver);
+        return newDriver;
     }
     private evResetEngine(display: Display): Display[] {
         console().log(
@@ -572,12 +613,25 @@ class Controller {
         }
         const oldEngine = driver.getEngineType();
         const oldSettings = JSON.stringify(driver.getEngineSettings());
-        driver.resetTilingEngine(config().engineForDesktop(display.desktop));
+        const defaultEngine = config().engineForDesktop(display.desktop);
+        let newDriver = driver;
+        if (
+            driverKindForEngine(defaultEngine) !==
+            driverKindForEngine(oldEngine)
+        ) {
+            newDriver = this.replaceDriver(display, driver, defaultEngine);
+        } else {
+            driver.resetTilingEngine(defaultEngine);
+        }
         // reset dbus handler regardless of if anything changes
         this.dbusHandler?.resetSettings(display);
-        const engine = driver.getEngineType();
-        const settings = driver.getEngineSettings();
-        if (oldEngine === engine && oldSettings === JSON.stringify(settings)) {
+        const engine = newDriver.getEngineType();
+        const settings = newDriver.getEngineSettings();
+        if (
+            newDriver === driver &&
+            oldEngine === engine &&
+            oldSettings === JSON.stringify(settings)
+        ) {
             return [];
         }
         if (this.settingsHandler.isVisible()) {
@@ -679,7 +733,7 @@ class Controller {
     // if it still doesn't exist, then it returns undefined.
     private getDriver(
         display: Display | DisplaySymbol | string,
-    ): Driver | undefined {
+    ): DriverInterface | undefined {
         let id: DisplaySymbol;
         if (typeof display === "string") {
             id = Symbol.for(display);

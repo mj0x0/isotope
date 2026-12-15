@@ -16,7 +16,57 @@ import { Borders, UltrawidePosition } from "../controller/config";
 import { updateTiles } from "./updatetiles";
 import { Display } from "../controller/event";
 
-export class Driver {
+// the public surface the controller drives a display through
+export interface DriverInterface {
+    changeTilingEngine(
+        engineType?: TilingEngineType,
+        engineSettings?: object,
+    ): void;
+    resetTilingEngine(defaultEngine?: TilingEngineType): void;
+    getEngineType(): TilingEngineType;
+    getEngineSettings(): object;
+    hasWindow(kwinWindow: KwinWindow): boolean;
+    hasTile(kwinTile: KwinTile): boolean;
+    isWindowTiled(kwinWindow: KwinWindow): boolean | undefined;
+    buildLayout(rootTile: KwinTile, display: Display): void;
+    addWindow(
+        kwinWindow: KwinWindow,
+        tile?: KwinTile,
+        direction?: Direction,
+    ): void;
+    addWindowUntiled(kwinWindow: KwinWindow): void;
+    tileWindow(kwinWindow: KwinWindow): void;
+    untileWindow(kwinWindow: KwinWindow): void;
+    placeWindow(
+        kwinWindow: KwinWindow,
+        kwinTile: KwinTile,
+        direction?: Direction,
+    ): void;
+    windowActivated(kwinWindow: KwinWindow): boolean;
+    removeWindow(kwinWindow: KwinWindow): void;
+    rememberWindowSize(kwinWindow: KwinWindow): void;
+    updateTiles(): void;
+    stripNeighbor(kwinWindow: KwinWindow, forward: boolean): KwinWindow | null;
+}
+
+export const enum DriverKind {
+    Tile = 0,
+    Scrolling,
+}
+
+export function driverKindForEngine(_engineType: TilingEngineType): DriverKind {
+    // every engine still rides the tile driver; scrolling splits off later
+    return DriverKind.Tile;
+}
+
+export function createDriver(
+    engineType: TilingEngineType,
+    engineSettings?: object,
+): DriverInterface {
+    return new TileDriver(engineType, engineSettings);
+}
+
+export class TileDriver implements DriverInterface {
     private engineRootTile: EngineTile | null = null;
     private tileMap: Map<KwinTile, EngineTile> = new Map();
     private placementTileMap: Map<KwinTile, EngineTile> = new Map();
