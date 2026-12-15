@@ -36,6 +36,10 @@ lint: node_modules
 	npx eslint
 	npx -w docs eslint
 
+test-scroll: node_modules
+	npx esbuild --bundle src/scroll/tests/main.ts --outfile=test-scroll.mjs --format=esm --platform=node --target=es2020
+	node test-scroll.mjs $(PATTERN)
+
 pretty: node_modules
 	npx prettier --check --write .
 
