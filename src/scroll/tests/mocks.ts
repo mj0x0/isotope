@@ -369,18 +369,31 @@ export class MockRootTile {
     constructor(
         parent: MockRootTile | null = null,
         relativeGeometry: MockQmlRect = new MockQmlRect(0, 0, 1, 1),
+        public readonly outputName: string | null = null,
     ) {
         this.parent = parent;
         this.relativeGeometry = relativeGeometry;
     }
 
+    private outputRect(): MockQmlRect {
+        let root: MockRootTile = this;
+        while (root.parent !== null) {
+            root = root.parent;
+        }
+        if (root.outputName !== null) {
+            return Workspace.outputRects.get(root.outputName) ?? screen;
+        }
+        return screen;
+    }
+
     public get absoluteGeometry(): MockQmlRect {
         const rel = this.relativeGeometry;
+        const area = this.outputRect();
         return new MockQmlRect(
-            screen.x + rel.x * screen.width,
-            screen.y + rel.y * screen.height,
-            rel.width * screen.width,
-            rel.height * screen.height,
+            area.x + rel.x * area.width,
+            area.y + rel.y * area.height,
+            rel.width * area.width,
+            rel.height * area.height,
         );
     }
 
@@ -1108,7 +1121,7 @@ export class MockWorkspace {
         const key = `${output.name}/${String(desktop.id)}`;
         let tile = this.rootTiles.get(key);
         if (tile === undefined) {
-            tile = new MockRootTile();
+            tile = new MockRootTile(null, undefined, output.name);
             this.rootTiles.set(key, tile);
         }
         return tile;

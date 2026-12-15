@@ -6,7 +6,7 @@ import { tests } from "../runner";
 import * as Assert from "../assert";
 import { init, Harness } from "../harness";
 import { TilingEngineType } from "../../../engine";
-import { MockKwinClient, rectRight } from "../mocks";
+import { MockKwinClient, MockQmlRect, rectRight } from "../mocks";
 
 // three scrolling columns: all full height, chained left to right
 function assertStrip(h: Harness, clients: MockKwinClient[]): void {
@@ -108,6 +108,92 @@ tests.register("live desktops edit swaps the engine kind both ways", 10, () => {
 
     h.rulesFile({});
     assertTree(h, clients);
+});
+
+tests.register("file edit reaches a background desktop", 10, () => {
+    const h = init({ DefaultEngine: TilingEngineType.BTree });
+    const front = h.open(300, 300, 300);
+
+    h.workspace.currentDesktop = h.workspace.desktops[1];
+    h.settle();
+    const back = h.open(300, 300, 300);
+
+    h.workspace.currentDesktop = h.workspace.desktops[0];
+    h.settle();
+    const before = h.frames(front).map((frame) => String(frame));
+
+    // the edit lands while desktop 2 is in the background
+    h.rulesFile({ desktops: { "2": "scrolling" } });
+
+    Assert.equalArrays(
+        h.frames(front).map((frame) => String(frame)),
+        before,
+        { message: "the unaffected desktop is untouched" },
+    );
+
+    h.workspace.currentDesktop = h.workspace.desktops[1];
+    h.settle();
+    assertStrip(h, back);
+});
+
+tests.register("file edit retiles every output of the desktop", 10, () => {
+    const h = init({ DefaultEngine: TilingEngineType.BTree });
+    h.workspace.setOutputs(
+        ["DP-1", new MockQmlRect(0, 0, 800, 600)],
+        ["DP-2", new MockQmlRect(800, 0, 800, 600)],
+    );
+    h.settle();
+    const clients = h.workspace.createClientsWithFrames(
+        new MockQmlRect(50, 50, 300, 300),
+        new MockQmlRect(900, 50, 300, 300),
+    );
+    h.settle();
+
+    h.rulesFile({ desktops: { "1": "scrolling" } });
+
+    for (const [index, client] of clients.entries()) {
+        const name = index === 0 ? "DP-1" : "DP-2";
+        const area = h.workspace.getOutputRect(client.output);
+        const frame = client.getActualFrameGeometry();
+        Assert.equal(client.output.name, name, {
+            message: `window ${index} stays on ${name}`,
+        });
+        Assert.equal(frame.height, area.height - 2 * h.gap, {
+            message: `window ${index} is full height on its output`,
+        });
+        Assert.assert(
+            frame.x >= area.x && rectRight(frame) <= rectRight(area),
+            { message: `window ${index} is inside its output` },
+        );
+    }
+});
+
+tests.register("windows keep tiling after a kind round trip", 10, () => {
+    const h = init({ DefaultEngine: TilingEngineType.BTree });
+    const clients = h.open(300, 300, 300);
+    h.rulesFile({ desktops: { "1": "scrolling" } });
+    h.rulesFile({});
+
+    // the re-adopted tree must still accept and release windows
+    h.close(clients[0]);
+    const all = [...clients.slice(1), ...h.open(300, 300)];
+    const area = h.tilingArea;
+    const halfWidth = (area.width - h.gap) / 2;
+    const halfHeight = (area.height - h.gap) / 2;
+    const expected = [
+        `(${area.x} ${area.y} ${halfWidth} ${halfHeight})`,
+        `(${area.x} ${area.y + halfHeight + h.gap} ${halfWidth} ${halfHeight})`,
+        `(${area.x + halfWidth + h.gap} ${area.y} ${halfWidth} ${halfHeight})`,
+        `(${area.x + halfWidth + h.gap} ${area.y + halfHeight + h.gap} ${halfWidth} ${halfHeight})`,
+    ];
+    Assert.equalArrays(
+        h
+            .frames(all)
+            .map((frame) => String(frame))
+            .sort(),
+        expected.sort(),
+        { message: "four windows tile as quarters after the round trip" },
+    );
 });
 
 tests.register("invalid desktops entry is skipped with a warning", 10, () => {
