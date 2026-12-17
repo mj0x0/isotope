@@ -8,5 +8,6 @@ import "./flows/presetWidths";
 import "./flows/fullscreenMaximize";
 import "./flows/settingsReload";
 import "./flows/desktopEngines";
+import "./flows/scratchpad";
 
 tests.run();
