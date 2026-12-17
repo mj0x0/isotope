@@ -76,7 +76,7 @@ export class WindowHandler {
         if (this.window.specialWindow) {
             return false;
         }
-        if (this.rule?.float === true) {
+        if (this.rule?.float === true || this.rule?.scratchpad === true) {
             return false;
         }
         // an explicit tile rule outranks the popup check and untile lists

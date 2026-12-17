@@ -68,10 +68,17 @@ export class RulesHandler {
                     : entries["float"] === "false"
                       ? false
                       : undefined;
+            const scratchpad =
+                entries["scratchpad"] === "true"
+                    ? true
+                    : entries["scratchpad"] === "false"
+                      ? false
+                      : undefined;
             const rule = compileWindowRule(
                 classStr,
                 captionStr,
                 float,
+                scratchpad,
                 entries["size"],
                 config().rawRegex,
             );

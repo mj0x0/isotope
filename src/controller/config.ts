@@ -10,6 +10,7 @@ export interface WindowRule {
     class?: RegExp;
     caption?: RegExp;
     float?: boolean;
+    scratchpad?: boolean;
     size?: { width: number; height: number };
 }
 
@@ -244,6 +245,7 @@ export function compileWindowRule(
     classStr: string | undefined,
     captionStr: string | undefined,
     float: boolean | undefined,
+    scratchpad: boolean | undefined,
     size: string | undefined,
     rawRegex: boolean,
 ): WindowRule | undefined {
@@ -267,6 +269,9 @@ export function compileWindowRule(
     }
     if (float !== undefined) {
         rule.float = float;
+    }
+    if (scratchpad !== undefined) {
+        rule.scratchpad = scratchpad;
     }
     if (size !== undefined) {
         const m = size.match(/^(\d+)x(\d+)$/);
@@ -360,6 +365,7 @@ function parseWindowRules(raw: string, rawRegex: boolean): WindowRule[] {
             typeof e["class"] === "string" ? e["class"] : undefined,
             typeof e["caption"] === "string" ? e["caption"] : undefined,
             typeof e["float"] === "boolean" ? e["float"] : undefined,
+            typeof e["scratchpad"] === "boolean" ? e["scratchpad"] : undefined,
             typeof e["size"] === "string" ? e["size"] : undefined,
             rawRegex,
         );
