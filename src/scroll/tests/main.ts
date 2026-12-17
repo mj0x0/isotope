@@ -9,5 +9,6 @@ import "./flows/fullscreenMaximize";
 import "./flows/settingsReload";
 import "./flows/desktopEngines";
 import "./flows/scratchpad";
+import "./flows/generalConfig";
 
 tests.run();
