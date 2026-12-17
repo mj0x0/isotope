@@ -1,6 +1,6 @@
 import { config, console, controller as ctrl } from "..";
 import {
-    GeneralFileConfig,
+    SettingsFileConfig,
     WindowRule,
     compileWindowRule,
     parseDesktopEngines,
@@ -107,7 +107,7 @@ export class RulesHandler {
         }
         ctrl().desktopEnginesChanged(parsedEngines.maps);
 
-        ctrl().generalChanged(parseGeneral(asSection(dump["general"])));
+        ctrl().settingsChanged(parseSettings(asSection(dump["settings"])));
 
         const engineCount =
             parsedEngines.maps.byName.size + parsedEngines.maps.byNumber.size;
@@ -121,23 +121,23 @@ export class RulesHandler {
     }
 }
 
-function parseGeneral(section: Record<string, unknown>): GeneralFileConfig {
-    const general: GeneralFileConfig = {};
+function parseSettings(section: Record<string, unknown>): SettingsFileConfig {
+    const settings: SettingsFileConfig = {};
     const gap = String(section["tilegap"] ?? "").trim();
     if (/^\d+$/.test(gap)) {
-        general.tileGap = parseInt(gap);
+        settings.tileGap = parseInt(gap);
     } else if (section["tilegap"] !== undefined) {
         console().warn("rules file: invalid tilegap:", gap);
     }
-    const size = String(section["floatsize"] ?? "").trim();
+    const size = String(section["floatingsize"] ?? "").trim();
     const m = size.match(/^(\d+)x(\d+)$/);
     if (m !== null) {
-        general.floatingWindowWidth = parseInt(m[1]);
-        general.floatingWindowHeight = parseInt(m[2]);
-    } else if (section["floatsize"] !== undefined) {
-        console().warn("rules file: invalid floatsize:", size);
+        settings.floatingWindowWidth = parseInt(m[1]);
+        settings.floatingWindowHeight = parseInt(m[2]);
+    } else if (section["floatingsize"] !== undefined) {
+        console().warn("rules file: invalid floatingsize:", size);
     }
-    return general;
+    return settings;
 }
 
 function asSection(value: unknown): Record<string, unknown> {

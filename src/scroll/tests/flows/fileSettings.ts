@@ -1,6 +1,6 @@
-// The rules file's [general] section: tilegap= and floatsize= beat the kwinrc
-// TileGap and FloatingWindowWidth/Height, apply live on file edits, and fall
-// back to kwinrc when removed.
+// The rules file's [settings] section: tilegap= and floatingsize= beat the
+// kwinrc TileGap and FloatingWindowWidth/Height, apply live on file edits,
+// and fall back to kwinrc when removed.
 
 import { tests } from "../runner";
 import * as Assert from "../assert";
@@ -15,7 +15,7 @@ tests.register("file tilegap spaces the strip live", 10, () => {
         message: "kwinrc gap before any file entry",
     });
 
-    h.rulesFile({ general: { tilegap: "20" } });
+    h.rulesFile({ settings: { tilegap: "20" } });
     let frame = c.getActualFrameGeometry();
     Assert.equal(frame.y, 20, { message: "file gap margins the strip" });
     Assert.equal(frame.height, screen.height - 40, {
@@ -32,7 +32,7 @@ tests.register("file tilegap respaces a tiled engine", 10, () => {
     const h = init({ DefaultEngine: TilingEngineType.BTree });
     const [c] = h.open(300);
 
-    h.rulesFile({ general: { tilegap: "20" } });
+    h.rulesFile({ settings: { tilegap: "20" } });
     Assert.rect(
         c.getActualFrameGeometry(),
         20,
@@ -43,11 +43,11 @@ tests.register("file tilegap respaces a tiled engine", 10, () => {
     );
 });
 
-tests.register("file floatsize sizes unruled floats", 10, () => {
+tests.register("file floatingsize sizes unruled floats", 10, () => {
     const h = init();
     h.rulesFile({
         rules: { app: { float: "true" } },
-        general: { floatsize: "400x300" },
+        settings: { floatingsize: "400x300" },
     });
 
     const [c] = h.open(300);
@@ -56,18 +56,18 @@ tests.register("file floatsize sizes unruled floats", 10, () => {
     });
 });
 
-tests.register("rule size beats the file floatsize", 10, () => {
+tests.register("rule size beats the file floatingsize", 10, () => {
     const h = init();
     h.rulesFile({
         rules: { app: { float: "true", size: "200x100" } },
-        general: { floatsize: "400x300" },
+        settings: { floatingsize: "400x300" },
     });
 
     const [c] = h.open(300);
     Assert.rect(c.getActualFrameGeometry(), 300, 250, 200, 100);
 });
 
-tests.register("floatsize falls back to kwinrc", 10, () => {
+tests.register("floatingsize falls back to kwinrc", 10, () => {
     const h = init({ FloatingWindowWidth: 500, FloatingWindowHeight: 200 });
     h.rulesFile({ rules: { app: { float: "true" } } });
 
@@ -75,12 +75,12 @@ tests.register("floatsize falls back to kwinrc", 10, () => {
     Assert.rect(c.getActualFrameGeometry(), 150, 200, 500, 200);
 });
 
-tests.register("invalid general entries are warned and skipped", 10, () => {
+tests.register("invalid settings entries are warned and skipped", 10, () => {
     const h = init();
     const [c] = h.open(300);
     const before = String(c.getActualFrameGeometry());
 
-    h.rulesFile({ general: { tilegap: "wide", floatsize: "big" } });
+    h.rulesFile({ settings: { tilegap: "wide", floatingsize: "big" } });
 
     Assert.equal(String(c.getActualFrameGeometry()), before, {
         message: "the gap keeps its kwinrc value",
@@ -90,7 +90,21 @@ tests.register("invalid general entries are warned and skipped", 10, () => {
         { message: "the invalid gap is warned about" },
     );
     Assert.assert(
-        h.logLines.some((line) => line.includes("invalid floatsize")),
+        h.logLines.some((line) => line.includes("invalid floatingsize")),
         { message: "the invalid float size is warned about" },
     );
+});
+
+tests.register("a dump without a settings group is tolerated", 10, () => {
+    const h = init({ TileGap: 8 });
+    const [c] = h.open(300);
+
+    h.rulesFile({ settings: { tilegap: "20" } });
+    Assert.equal(c.getActualFrameGeometry().y, 20);
+
+    // old cached rules.qml still dumps {rules, desktops} only
+    h.rulesFileRaw(JSON.stringify({ rules: {}, desktops: {} }));
+    Assert.equal(c.getActualFrameGeometry().y, 8, {
+        message: "missing group clears the override back to kwinrc",
+    });
 });

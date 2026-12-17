@@ -109,8 +109,9 @@ export interface Harness {
     rulesFile(dump: {
         rules?: Record<string, Record<string, string>>;
         desktops?: Record<string, string>;
-        general?: Record<string, string>;
+        settings?: Record<string, string>;
     }): void;
+    rulesFileRaw(json: string): void;
     saveEngineSettings(engineSettings: object): void;
     resetEngineSettings(): void;
     columnWidth(share: number): number;
@@ -272,9 +273,13 @@ export function init(
                 JSON.stringify({
                     rules: dump.rules ?? {},
                     desktops: dump.desktops ?? {},
-                    general: dump.general ?? {},
+                    settings: dump.settings ?? {},
                 }),
             );
+            settle();
+        },
+        rulesFileRaw: (json) => {
+            rulesLoaded.fire(json);
             settle();
         },
         saveEngineSettings: (engineSettings) => {

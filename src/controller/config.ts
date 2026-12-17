@@ -6,17 +6,17 @@ import {
     TilingEngineType,
 } from "../engine";
 
-// the [general] section of poloniumrulesrc; set values beat kwinrc
-export interface GeneralFileConfig {
+// the [settings] section of poloniumrulesrc; set values beat kwinrc
+export interface SettingsFileConfig {
     tileGap?: number;
     floatingWindowWidth?: number;
     floatingWindowHeight?: number;
 }
 
-let fileGeneralObj: GeneralFileConfig | null = null;
+let fileSettingsObj: SettingsFileConfig | null = null;
 
-export function setFileGeneral(general: GeneralFileConfig | null): void {
-    fileGeneralObj = general;
+export function setFileSettings(settings: SettingsFileConfig | null): void {
+    fileSettingsObj = settings;
 }
 
 export interface WindowRule {
@@ -222,18 +222,18 @@ export class Config {
     }
 
     get tileGap(): number {
-        return fileGeneralObj?.tileGap ?? this.kwinTileGap;
+        return fileSettingsObj?.tileGap ?? this.kwinTileGap;
     }
 
     get floatingWindowWidth(): number {
         return (
-            fileGeneralObj?.floatingWindowWidth ?? this.kwinFloatingWindowWidth
+            fileSettingsObj?.floatingWindowWidth ?? this.kwinFloatingWindowWidth
         );
     }
 
     get floatingWindowHeight(): number {
         return (
-            fileGeneralObj?.floatingWindowHeight ??
+            fileSettingsObj?.floatingWindowHeight ??
             this.kwinFloatingWindowHeight
         );
     }
