@@ -95,6 +95,47 @@ tests.register("invalid settings entries are warned and skipped", 10, () => {
     );
 });
 
+tests.register("kwinrc reload keeps the file override", 10, () => {
+    const h = init({ TileGap: 8 });
+    const [c] = h.open(300);
+    h.rulesFile({ settings: { tilegap: "20" } });
+    Assert.equal(c.getActualFrameGeometry().y, 20);
+
+    h.reload((conf) => {
+        conf["TileGap"] = 2;
+    });
+    Assert.equal(c.getActualFrameGeometry().y, 20, {
+        message: "the file still wins over the reloaded kwinrc",
+    });
+
+    h.rulesFile({});
+    Assert.equal(c.getActualFrameGeometry().y, 2, {
+        message: "removal falls back to the reloaded kwinrc value",
+    });
+});
+
+tests.register("garbage and pre-desktops dumps degrade gracefully", 10, () => {
+    const h = init({ TileGap: 8 });
+    const [c] = h.open(300);
+    h.rulesFile({ settings: { tilegap: "20" } });
+    Assert.equal(c.getActualFrameGeometry().y, 20);
+
+    h.rulesFileRaw("not json");
+    Assert.equal(c.getActualFrameGeometry().y, 20, {
+        message: "an unreadable dump keeps the active settings",
+    });
+    Assert.assert(
+        h.logLines.some((line) => line.includes("unreadable dump")),
+        { message: "the unreadable dump is warned about" },
+    );
+
+    // the original flat shape: valid json, no known sections
+    h.rulesFileRaw(JSON.stringify({ scratch: { scratchpad: "true" } }));
+    Assert.equal(c.getActualFrameGeometry().y, 8, {
+        message: "a flat dump clears the override",
+    });
+});
+
 tests.register("a dump without a settings group is tolerated", 10, () => {
     const h = init({ TileGap: 8 });
     const [c] = h.open(300);

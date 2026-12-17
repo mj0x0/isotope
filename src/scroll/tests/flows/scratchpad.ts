@@ -177,3 +177,59 @@ tests.register("toggle with no members is a no-op", 10, () => {
         message: "ordinary windows are untouched",
     });
 });
+
+tests.register("a live rule add captures a tiled window", 10, () => {
+    const h = init();
+    const c = openClass(h, "scratch");
+    h.open(300);
+
+    h.rulesFile({
+        rules: { scratch: { scratchpad: "true", size: "400x300" } },
+    });
+    Assert.equal(c.onAllDesktops, true);
+    Assert.equal(c.keepAbove, true);
+    Assert.rect(c.getActualFrameGeometry(), 200, 150, 400, 300, {
+        message: "the captured window untiled to its ruled size",
+    });
+
+    h.fire("toggleScratchpad");
+    Assert.equal(c.minimized, true, { message: "the capture is a member" });
+});
+
+tests.register("a hidden last-focused member can close", 10, () => {
+    const h = init();
+    h.rulesFile({ rules: { "scratch.": { scratchpad: "true" } } });
+    const c1 = openClass(h, "scratch1");
+    const c2 = openClass(h, "scratch2");
+    h.activate(c2);
+    h.fire("toggleScratchpad");
+
+    h.close(c2);
+    h.fire("toggleScratchpad");
+    Assert.equal(c1.minimized, false);
+    Assert.equal(h.workspace.activeWindow, c1, {
+        message: "focus falls back past the closed member",
+    });
+});
+
+tests.register("ignored windows never join the drawer", 10, () => {
+    const h = init({ IgnoreWindowClasses: "ghost" });
+    h.rulesFile({ rules: { ghost: { scratchpad: "true" } } });
+    const c = openClass(h, "ghost");
+
+    Assert.equal(c.onAllDesktops, false);
+    Assert.equal(c.keepAbove, false);
+    h.fire("toggleScratchpad");
+    Assert.equal(c.minimized, false, { message: "not a member" });
+});
+
+tests.register("kwinrc window rules accept scratchpad", 10, () => {
+    const h = init({
+        WindowRules: JSON.stringify([{ class: "scratch", scratchpad: true }]),
+    });
+    const c = openClass(h, "scratch");
+
+    Assert.equal(c.onAllDesktops, true);
+    h.fire("toggleScratchpad");
+    Assert.equal(c.minimized, true);
+});
