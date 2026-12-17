@@ -75,6 +75,7 @@ const shortcutNames = [
     "moveColumnRight",
     "consumeOrExpelWindow",
     "cycleColumnWidth",
+    "toggleScratchpad",
 ] as const;
 
 export type ShortcutName = (typeof shortcutNames)[number];

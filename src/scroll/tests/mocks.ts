@@ -1022,6 +1022,7 @@ export class MockKwinClient {
         this.desktopsChanged.fire();
         if (
             Workspace.activeWindow === this &&
+            desktops.length > 0 &&
             !desktops.includes(Workspace.currentDesktop)
         ) {
             Workspace.activeWindow = null;
@@ -1036,6 +1037,15 @@ export class MockKwinClient {
 
     public get onAllDesktops(): boolean {
         return this._desktops.length === 0;
+    }
+
+    public set onAllDesktops(onAllDesktops: boolean) {
+        if (onAllDesktops === this.onAllDesktops) {
+            return;
+        }
+        this.desktops = onAllDesktops
+            ? []
+            : [Workspace.currentDesktopForScreen(this.output)];
     }
 
     public get tile(): MockRootTile | null {

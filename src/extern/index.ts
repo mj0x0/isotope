@@ -55,6 +55,7 @@ export interface Shortcuts {
     moveColumnRight(): ShortcutHandler;
     consumeOrExpelWindow(): ShortcutHandler;
     cycleColumnWidth(): ShortcutHandler;
+    toggleScratchpad(): ShortcutHandler;
 }
 
 export interface Settings extends QObject {

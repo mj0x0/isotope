@@ -41,6 +41,7 @@ export class WindowHandler {
         this.maximized = false;
 
         this.window.desktopsChanged.connect(this.updateWindow.bind(this));
+        this.window.desktopsChanged.connect(this.desktopsChanged.bind(this));
         this.window.activitiesChanged.connect(this.updateWindow.bind(this));
         this.window.outputChanged.connect(this.updateWindow.bind(this));
 
@@ -189,11 +190,16 @@ export class WindowHandler {
         }
     }
 
+    private desktopsChanged() {
+        ctrl().scratchpad().desktopsChanged(this.window);
+    }
+
     minimizedChanged() {
         console().debug(
             "minimized changed on window",
             this.window.resourceClass,
         );
+        ctrl().scratchpad().minimizedChanged(this.window);
         if (!this.canBeTiled() && ctrl().isWindowTiled(this.window)) {
             this.untileRemembering();
         } else if (

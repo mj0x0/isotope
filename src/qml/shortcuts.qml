@@ -296,6 +296,17 @@ Item {
         text: "Polonium: Cycle Column Preset Widths";
         sequence: "";
     }
+
+    function toggleScratchpad() {
+        return toggleScratchpadObj;
+    }
+    ShortcutHandler {
+        id: toggleScratchpadObj;
+
+        name: "PoloniumToggleScratchpad";
+        text: "Polonium: Toggle Scratchpad";
+        sequence: "";
+    }
     /*
     function getSwitchThreeColumn() {
         return switchThreeColumn;

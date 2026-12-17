@@ -17,6 +17,7 @@ import {
     DBusHandler,
     MouseFollowsFocusHandler,
     RulesHandler,
+    ScratchpadHandler,
 } from "./handlers";
 import { Direction, directionFromPoint, Queue } from "../util";
 import { Console } from "./console";
@@ -51,6 +52,7 @@ class Controller {
     private rulesHandler: RulesHandler;
     private dbusHandler: DBusHandler | null = null;
     private mffHandler: MouseFollowsFocusHandler | null = null;
+    private scratchpadHandler: ScratchpadHandler;
 
     constructor(qmlApi: QmlApi, qmlObjects: QmlObjects) {
         this.workspace = qmlApi.workspace;
@@ -76,6 +78,7 @@ class Controller {
                 this.qmlObjects.dbus,
             );
         }
+        this.scratchpadHandler = new ScratchpadHandler(this.workspace);
         this.workspaceHandler = new WorkspaceHandler(this.workspace);
         this.shortcutsHandler = new ShortcutsHandler(
             this.workspace,
@@ -243,6 +246,10 @@ class Controller {
         console().log("registering window", window.resourceClass);
         const handler = new WindowHandler(window, this.workspace);
         this.windowHandlers.set(window, handler);
+        // before the display snapshot: joining puts the window on all desktops
+        if (handler.rule?.scratchpad === true) {
+            this.scratchpadHandler.join(window);
+        }
         this.previousDisplays.set(window, [...Display.generateWindow(window)]);
         const ret = [];
         for (const display of Display.generateWindow(window)) {
@@ -273,7 +280,9 @@ class Controller {
         // when untiled later
         if (
             !handler.wantsTiled &&
-            (handler.rule?.float === true || handler.rule?.size !== undefined)
+            (handler.rule?.float === true ||
+                handler.rule?.scratchpad === true ||
+                handler.rule?.size !== undefined)
         ) {
             this.postEventQueue.push({ t: "floatWindow", window: window });
         }
@@ -281,6 +290,7 @@ class Controller {
     }
     private evDeleteWindow(window: Window, displays: Display[]): Display[] {
         console().log("destroying window", window.resourceClass);
+        this.scratchpadHandler.windowClosed(window);
         if (this.previousDisplays.has(window)) {
             this.previousDisplays.delete(window);
         }
@@ -859,6 +869,15 @@ class Controller {
             const old = handler.rule;
             handler.refreshRule();
             const rule = handler.rule;
+            if (rule?.scratchpad === true && old?.scratchpad !== true) {
+                if (this.isWindowTiled(window)) {
+                    handler.wantsTiled = false;
+                    this.queueEvent({ t: "untileWindow", window: window });
+                }
+                this.scratchpadHandler.join(window);
+            } else if (old?.scratchpad === true && rule?.scratchpad !== true) {
+                this.scratchpadHandler.evict(window);
+            }
             if (
                 rule?.float === true &&
                 old?.float !== true &&
@@ -959,6 +978,10 @@ class Controller {
 
     mouseFollowsFocus(): MouseFollowsFocusHandler | null {
         return this.mffHandler;
+    }
+
+    scratchpad(): ScratchpadHandler {
+        return this.scratchpadHandler;
     }
 
     // avoid making driver instance public and get current tiling layout to enable cycling

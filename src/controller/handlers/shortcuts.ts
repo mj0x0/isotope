@@ -139,6 +139,9 @@ export class ShortcutsHandler {
         this.shortcuts
             .cycleColumnWidth()
             .activated.connect(this.cycleColumnWidth.bind(this));
+        this.shortcuts
+            .toggleScratchpad()
+            .activated.connect(this.toggleScratchpad.bind(this));
     }
 
     private activateWindow(window: Window) {
@@ -427,6 +430,10 @@ export class ShortcutsHandler {
         const window = this.workspace.activeWindow;
         if (window === null) return;
         ctrl().scrollingDriverFor(window)?.cyclePresetWidths(window);
+    }
+
+    toggleScratchpad() {
+        ctrl().scratchpad().toggle();
     }
 
     cycleEngine() {
