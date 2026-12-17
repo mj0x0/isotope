@@ -87,6 +87,10 @@ export class ScratchpadHandler {
         }
     }
 
+    isShownMember(window: Window): boolean {
+        return this.shown && this.members.has(window);
+    }
+
     windowActivated(window: Window | null) {
         if (window !== null && this.members.has(window)) {
             this.lastFocused = window;

@@ -185,7 +185,7 @@ export class WindowHandler {
             ctrl().queuePostEvent({
                 t: "setWindowProperties",
                 window: this.window,
-                keepAbove: false,
+                keepAbove: ctrl().scratchpad().isShownMember(this.window),
             });
         }
     }

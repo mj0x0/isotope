@@ -223,6 +223,25 @@ tests.register("ignored windows never join the drawer", 10, () => {
     Assert.equal(c.minimized, false, { message: "not a member" });
 });
 
+tests.register("fullscreen round trip keeps a shown member above", 10, () => {
+    const h = init();
+    h.rulesFile({ rules: { scratch: { scratchpad: "true" } } });
+    const c = openClass(h, "scratch");
+    Assert.equal(c.keepAbove, true);
+
+    c.fullScreen = true;
+    h.settle();
+    c.fullScreen = false;
+    h.settle();
+    Assert.equal(c.minimized, false);
+    Assert.equal(c.keepAbove, true, {
+        message: "leaving fullscreen keeps the shown member above",
+    });
+
+    h.fire("toggleScratchpad");
+    Assert.equal(c.minimized, true, { message: "drawer still toggles" });
+});
+
 tests.register("kwinrc window rules accept scratchpad", 10, () => {
     const h = init({
         WindowRules: JSON.stringify([{ class: "scratch", scratchpad: true }]),
