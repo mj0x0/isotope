@@ -15,7 +15,7 @@ Item {
 
     // fixed script, no user data is ever interpolated into it
     readonly property string dumpScript:
-        "var out = { rules: {}, desktops: {} };" +
+        "var out = { rules: {}, desktops: {}, general: {} };" +
         "var r = ConfigFile('poloniumrulesrc', 'rules');" +
         "var subs = r.groupList;" +
         "for (var i = 0; i < subs.length; ++i) {" +
@@ -31,6 +31,11 @@ Item {
         "var dks = d.keyList;" +
         "for (var k = 0; k < dks.length; ++k) {" +
         "    out.desktops[dks[k]] = String(d.readEntry(dks[k]));" +
+        "}" +
+        "var ge = ConfigFile('poloniumrulesrc', 'general');" +
+        "var gks = ge.keyList;" +
+        "for (var l = 0; l < gks.length; ++l) {" +
+        "    out.general[gks[l]] = String(ge.readEntry(gks[l]));" +
         "}" +
         "print(JSON.stringify(out));";
 

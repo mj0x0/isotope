@@ -118,6 +118,8 @@ export class ScrollingDriver implements DriverInterface {
     private clearedRootTile = false;
     private profileCache: LayoutProfile | null = null;
     private profileConfig: Config | null = null;
+    // the gap can change under the same Config via the rules file layer
+    private profileGap: number = -1;
 
     private readonly kiriClientManager: KiriClientManager = {
         tileClient: (client) =>
@@ -164,7 +166,11 @@ export class ScrollingDriver implements DriverInterface {
 
     private buildProfile(): LayoutProfile {
         const conf = config();
-        if (this.profileCache !== null && this.profileConfig === conf) {
+        if (
+            this.profileCache !== null &&
+            this.profileConfig === conf &&
+            this.profileGap === conf.tileGap
+        ) {
             return this.profileCache;
         }
         // a config reload refreshes the defaults unless dbus/the settings
@@ -173,6 +179,7 @@ export class ScrollingDriver implements DriverInterface {
             this.settings = parseSettings(conf.scrollingSettings);
         }
         this.profileConfig = conf;
+        this.profileGap = conf.tileGap;
         const s = this.settings;
         try {
             this.presetWidths = new PresetWidths(s.presetWidths, conf.tileGap);

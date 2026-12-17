@@ -1,5 +1,10 @@
 import { config, console, controller as ctrl } from "..";
-import { WindowRule, compileWindowRule, parseDesktopEngines } from "../config";
+import {
+    GeneralFileConfig,
+    WindowRule,
+    compileWindowRule,
+    parseDesktopEngines,
+} from "../config";
 import { Rules as RulesQml } from "../../extern";
 
 export class RulesHandler {
@@ -102,6 +107,8 @@ export class RulesHandler {
         }
         ctrl().desktopEnginesChanged(parsedEngines.maps);
 
+        ctrl().generalChanged(parseGeneral(asSection(dump["general"])));
+
         const engineCount =
             parsedEngines.maps.byName.size + parsedEngines.maps.byNumber.size;
         console().log(
@@ -112,6 +119,25 @@ export class RulesHandler {
             "desktop engine(s)",
         );
     }
+}
+
+function parseGeneral(section: Record<string, unknown>): GeneralFileConfig {
+    const general: GeneralFileConfig = {};
+    const gap = String(section["tilegap"] ?? "").trim();
+    if (/^\d+$/.test(gap)) {
+        general.tileGap = parseInt(gap);
+    } else if (section["tilegap"] !== undefined) {
+        console().warn("rules file: invalid tilegap:", gap);
+    }
+    const size = String(section["floatsize"] ?? "").trim();
+    const m = size.match(/^(\d+)x(\d+)$/);
+    if (m !== null) {
+        general.floatingWindowWidth = parseInt(m[1]);
+        general.floatingWindowHeight = parseInt(m[2]);
+    } else if (section["floatsize"] !== undefined) {
+        console().warn("rules file: invalid floatsize:", size);
+    }
+    return general;
 }
 
 function asSection(value: unknown): Record<string, unknown> {

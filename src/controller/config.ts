@@ -6,6 +6,19 @@ import {
     TilingEngineType,
 } from "../engine";
 
+// the [general] section of poloniumrulesrc; set values beat kwinrc
+export interface GeneralFileConfig {
+    tileGap?: number;
+    floatingWindowWidth?: number;
+    floatingWindowHeight?: number;
+}
+
+let fileGeneralObj: GeneralFileConfig | null = null;
+
+export function setFileGeneral(general: GeneralFileConfig | null): void {
+    fileGeneralObj = general;
+}
+
 export interface WindowRule {
     class?: RegExp;
     caption?: RegExp;
@@ -52,9 +65,9 @@ export enum ScrollingScroller {
 export class Config {
     readonly rebuildDelay: number;
     readonly tileResizeAmount: number;
-    readonly tileGap: number;
-    readonly floatingWindowWidth: number;
-    readonly floatingWindowHeight: number;
+    private readonly kwinTileGap: number;
+    private readonly kwinFloatingWindowWidth: number;
+    private readonly kwinFloatingWindowHeight: number;
     readonly useDBusSaver: boolean;
 
     readonly logLevel: LogLevel;
@@ -96,9 +109,9 @@ export class Config {
 
         this.rebuildDelay = rc("RebuildDelay", 10);
         this.tileResizeAmount = rc("TileResizeAmount", 10);
-        this.tileGap = rc("TileGap", 4);
-        this.floatingWindowWidth = rc("FloatingWindowWidth", 1089);
-        this.floatingWindowHeight = rc("FloatingWindowHeight", 467);
+        this.kwinTileGap = rc("TileGap", 4);
+        this.kwinFloatingWindowWidth = rc("FloatingWindowWidth", 1089);
+        this.kwinFloatingWindowHeight = rc("FloatingWindowHeight", 467);
         this.useDBusSaver = rc("UseDBusSaver", false);
 
         this.logLevel = rc("LogLevel", LogLevel.Warn);
@@ -206,6 +219,23 @@ export class Config {
         this.tilePopups = rc("TilePopups", false);
         this.windowDragPolicy = rc("WindowDragPolicy", DragPolicy.Tiled);
         this.dragRetilePoint = rc("DragRetilePoint", DragRetilePoint.Mouse);
+    }
+
+    get tileGap(): number {
+        return fileGeneralObj?.tileGap ?? this.kwinTileGap;
+    }
+
+    get floatingWindowWidth(): number {
+        return (
+            fileGeneralObj?.floatingWindowWidth ?? this.kwinFloatingWindowWidth
+        );
+    }
+
+    get floatingWindowHeight(): number {
+        return (
+            fileGeneralObj?.floatingWindowHeight ??
+            this.kwinFloatingWindowHeight
+        );
     }
 
     engineForDesktop(desktop: VirtualDesktop): TilingEngineType {

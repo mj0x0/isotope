@@ -26,8 +26,10 @@ import { QPoint, QRect, QTimer, Qt } from "kwin-api/qt";
 import {
     Config,
     DesktopEngineMaps,
+    GeneralFileConfig,
     WindowRule,
     matchWindowRule,
+    setFileGeneral,
 } from "./config";
 import { TilingEngineType } from "../engine";
 import { initKiriGlobals, setKiriHost } from "../scroll/kiri/core";
@@ -862,6 +864,17 @@ class Controller {
         }
     }
 
+    // file [general] wins over kwinrc; a changed gap re-spaces live, a
+    // changed float size only applies to future floats, like a kwinrc reload
+    generalChanged(general: GeneralFileConfig) {
+        const oldGap = config().tileGap;
+        setFileGeneral(general);
+        if (config().tileGap !== oldGap) {
+            // forcePush: queueEvent drops events while a pass is running
+            this.queueEvent({ t: "rebuildDisplays" }, true);
+        }
+    }
+
     // only deltas act; removing a rule or float=false never retiles an open window
     rulesChanged(rules: WindowRule[]) {
         fileRulesObj = rules;
@@ -1092,6 +1105,7 @@ export function initializeController(qmlApi: QmlApi, qmlObjects: QmlObjects) {
     // a fresh controller must not inherit a previous run's file layer
     fileRulesObj = null;
     fileDesktopEnginesObj = null;
+    setFileGeneral(null);
     configObj = new Config(qmlApi.kwin);
     consoleObj = new Console(qmlApi.console);
     qtObject = qmlApi.qt;
