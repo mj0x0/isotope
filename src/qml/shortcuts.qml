@@ -13,7 +13,7 @@ Item {
         id: toggleActiveTilingObj;
         
         name: "PoloniumToggleActiveTiling";
-        text: "Polonium: Toggle Tiling on Active Window";
+        text: "Isotope: Toggle Tiling on Active Window";
         sequence: "Meta+Shift+Space";
     }
     // no default shortcuts for specific engines
@@ -24,7 +24,7 @@ Item {
         id: setEngineBTreeObj;
         
         name: "PoloniumSetEngineBTree";
-        text: "Polonium: Use Binary Tree Engine";
+        text: "Isotope: Use Binary Tree Engine";
         sequence: "";
     }
     function setEngineHalf() {
@@ -34,7 +34,7 @@ Item {
         id: setEngineHalfObj;
         
         name: "PoloniumSetEngineHalf";
-        text: "Polonium: Use Half Engine";
+        text: "Isotope: Use Half Engine";
         sequence: "";
     }
     function setEngineThreeColumn() {
@@ -44,7 +44,7 @@ Item {
         id: setEngineThreeColumnObj;
         
         name: "PoloniumSetEngineThreeColumn";
-        text: "Polonium: Use Three Column Engine";
+        text: "Isotope: Use Three Column Engine";
         sequence: "";
     }
     function setEnginePillars() {
@@ -54,7 +54,7 @@ Item {
         id: setEnginePillarsObj;
         
         name: "PoloniumSetEnginePillars";
-        text: "Polonium: Use Pillars Engine";
+        text: "Isotope: Use Pillars Engine";
         sequence: "";
     }
     function setEnginePager() {
@@ -64,7 +64,7 @@ Item {
         id: setEnginePagerObj;
         
         name: "PoloniumSetEnginePager";
-        text: "Polonium: Use Pager Engine";
+        text: "Isotope: Use Pager Engine";
         sequence: "";
     }
     function setEngineKWin() {
@@ -74,7 +74,7 @@ Item {
         id: setEngineKWinObj;
         
         name: "PoloniumSetEngineKWin";
-        text: "Polonium: Use KWin Engine";
+        text: "Isotope: Use KWin Engine";
         sequence: "";
     }
 
@@ -85,7 +85,7 @@ Item {
         id: setEngineScrollingObj;
 
         name: "PoloniumSetEngineScrolling";
-        text: "Polonium: Use Scrolling Engine";
+        text: "Isotope: Use Scrolling Engine";
         sequence: "";
     }
 
@@ -96,7 +96,7 @@ Item {
         id: activateAboveObj;
         
         name: "PoloniumActivateAbove";
-        text: "Polonium: Activate Above";
+        text: "Isotope: Activate Above";
         sequence: "Meta+K";
     }
 
@@ -107,7 +107,7 @@ Item {
         id: activateBelowObj;
         
         name: "PoloniumActivateBelow";
-        text: "Polonium: Activate Below";
+        text: "Isotope: Activate Below";
         sequence: "Meta+J";
     }
 
@@ -118,7 +118,7 @@ Item {
         id: activateLeftObj;
         
         name: "PoloniumActivateLeft";
-        text: "Polonium: Activate Left";
+        text: "Isotope: Activate Left";
         sequence: "Meta+H";
     }
 
@@ -129,7 +129,7 @@ Item {
         id: activateRightObj;
         
         name: "PoloniumActivateRight";
-        text: "Polonium: Activate Right";
+        text: "Isotope: Activate Right";
         sequence: "Meta+L";
     }
 
@@ -140,7 +140,7 @@ Item {
         id: placeAboveObj;
         
         name: "PoloniumPlaceAbove";
-        text: "Polonium: Place Window Above";
+        text: "Isotope: Place Window Above";
         sequence: "Meta+Shift+K";
     }
 
@@ -151,7 +151,7 @@ Item {
         id: placeBelowObj;
         
         name: "PoloniumPlaceBelow";
-        text: "Polonium: Place Window Below";
+        text: "Isotope: Place Window Below";
         sequence: "Meta+Shift+J";
     }
 
@@ -162,7 +162,7 @@ Item {
         id: placeLeftObj;
         
         name: "PoloniumPlaceLeft";
-        text: "Polonium: Place Window Left";
+        text: "Isotope: Place Window Left";
         sequence: "Meta+Shift+H";
     }
 
@@ -173,7 +173,7 @@ Item {
         id: placeRightObj;
         
         name: "PoloniumPlaceRight";
-        text: "Polonium: Place Window Right";
+        text: "Isotope: Place Window Right";
         sequence: "Meta+Shift+L";
     }
 
@@ -184,7 +184,7 @@ Item {
         id: resizeUpObj;
         
         name: "PoloniumResizeUp";
-        text: "Polonium: Resize Tile Up";
+        text: "Isotope: Resize Tile Up";
         sequence: "Meta+Ctrl+K";
     }
 
@@ -195,7 +195,7 @@ Item {
         id: resizeDownObj;
         
         name: "PoloniumResizeDown";
-        text: "Polonium: Resize Tile Down";
+        text: "Isotope: Resize Tile Down";
         sequence: "Meta+Ctrl+J";
     }
 
@@ -206,7 +206,7 @@ Item {
         id: resizeLeftObj;
         
         name: "PoloniumResizeLeft";
-        text: "Polonium: Resize Tile Left";
+        text: "Isotope: Resize Tile Left";
         sequence: "Meta+Ctrl+H";
     }
 
@@ -217,7 +217,7 @@ Item {
         id: resizeRightObj;
         
         name: "PoloniumResizeRight";
-        text: "Polonium: Resize Tile Right";
+        text: "Isotope: Resize Tile Right";
         sequence: "Meta+Ctrl+L";
     }
     
@@ -228,7 +228,7 @@ Item {
         id: toggleSettingsMenuObj;
         
         name: "PoloniumToggleSettingsMenu";
-        text: "Polonium: Toggle Settings Menu";
+        text: "Isotope: Toggle Settings Menu";
         sequence: "Meta+\\";
     }
  
@@ -239,7 +239,7 @@ Item {
         id: cycleEngineObj;
         
         name: "PoloniumCycleEngine";
-        text: "Polonium: Cycle Engine";
+        text: "Isotope: Cycle Engine";
         sequence: "Meta+|";
     }
     function rotateLayout() {
@@ -249,7 +249,7 @@ Item {
         id: rotateLayoutObj;
 
         name: "PoloniumRotateLayout";
-        text: "Polonium: Rotate Layout";
+        text: "Isotope: Rotate Layout";
         sequence: "";
     }
 
@@ -260,7 +260,7 @@ Item {
         id: moveColumnLeftObj;
 
         name: "PoloniumMoveColumnLeft";
-        text: "Polonium: Move Column Left";
+        text: "Isotope: Move Column Left";
         sequence: "";
     }
 
@@ -271,7 +271,7 @@ Item {
         id: moveColumnRightObj;
 
         name: "PoloniumMoveColumnRight";
-        text: "Polonium: Move Column Right";
+        text: "Isotope: Move Column Right";
         sequence: "";
     }
 
@@ -282,7 +282,7 @@ Item {
         id: consumeOrExpelWindowObj;
 
         name: "PoloniumConsumeOrExpelWindow";
-        text: "Polonium: Consume or Expel Window";
+        text: "Isotope: Consume or Expel Window";
         sequence: "";
     }
 
@@ -293,7 +293,7 @@ Item {
         id: cycleColumnWidthObj;
 
         name: "PoloniumCycleColumnWidth";
-        text: "Polonium: Cycle Column Preset Widths";
+        text: "Isotope: Cycle Column Preset Widths";
         sequence: "";
     }
 
@@ -304,7 +304,7 @@ Item {
         id: toggleScratchpadObj;
 
         name: "PoloniumToggleScratchpad";
-        text: "Polonium: Toggle Scratchpad";
+        text: "Isotope: Toggle Scratchpad";
         sequence: "";
     }
     /*
@@ -315,7 +315,7 @@ Item {
         id: switchThreeColumn;
         
         name: "PoloniumSwitchThreeColumn";
-        text: "Polonium: Use Three Column Engine";
+        text: "Isotope: Use Three Column Engine";
         sequence: "";
     }
     
@@ -326,7 +326,7 @@ Item {
         id: switchMonocle;
         
         name: "PoloniumSwitchMonocle";
-        text: "Polonium: Use Monocle Engine";
+        text: "Isotope: Use Monocle Engine";
         sequence: "";
     }
     
@@ -337,7 +337,7 @@ Item {
         id: switchKwin;
         
         name: "PoloniumSwitchKwin";
-        text: "Polonium: Use KWin Engine";
+        text: "Isotope: Use KWin Engine";
         sequence: "";
       }
       */

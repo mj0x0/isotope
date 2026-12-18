@@ -1,6 +1,6 @@
 [Desktop Entry]
-Name=Polonium Settings
-Comment=Opens Polonium per-desktop settings
+Name=Isotope Settings
+Comment=Opens Isotope per-desktop settings
 Exec=qdbus-qt6 org.kde.kglobalaccel /component/kwin invokeShortcut "PoloniumToggleSettingsMenu"
 Icon=preferences-system-windows-effect-presentwindows
 Terminal=false

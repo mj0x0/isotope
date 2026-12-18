@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Polonium</string>
+   <string>Isotope</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="1">
@@ -27,7 +27,7 @@
    <item row="1" column="1">
     <widget class="QLabel" name="label_2">
      <property name="text">
-      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://polonium.vaughanm.xyz/configuration&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#f6b0e8;&quot;&gt;Manual - https://polonium.vaughanm.xyz/configuration (Right click to copy link)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+      <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;a href=&quot;https://github.com/mj0x0/isotope&quot;&gt;&lt;span style=&quot; text-decoration: underline; color:#f6b0e8;&quot;&gt;Isotope - https://github.com/mj0x0/isotope (Right click to copy link)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
      </property>
      <property name="alignment">
       <set>Qt::AlignmentFlag::AlignCenter</set>

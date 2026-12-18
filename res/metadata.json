@@ -11,7 +11,7 @@
         "Icon": "preferences-system-windows-effect-presentwindows",
         "Id": "%NAME%",
         "License": "GPL-3.0",
-        "Name": "Polonium",
+        "Name": "Isotope",
         "Version": "%VERSION%"
     },
     "X-KDE-ConfigModule": "kwin/effects/configs/kcm_kwin4_genericscripted",

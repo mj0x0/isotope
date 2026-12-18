@@ -1,20 +1,12 @@
 <div align="center">
 
-# polonium
+# isotope
 
-An autotile manager for Plasma 6.
+A tree and scrolling tiler for Plasma 6. Same element, different nucleus.
 
-An (unofficial) spiritual successor to [Bismuth](https://github.com/Bismuth-Forge/bismuth) built on KWin 6.
-
-The descendant of [autotile](https://github.com/zeroxoneafour/kwin-autotile).
+A detached fork of [Polonium](https://github.com/zeroxoneafour/polonium) by Vaughan Milliman, itself a spiritual successor to [Bismuth](https://github.com/Bismuth-Forge/bismuth). Internal ids still say `polonium` for now.
 
 ![hot icon](res/logo.svg)
-
-[![KDE Store](https://img.shields.io/badge/KDE%20Store-Install-blue?style=for-the-badge&logo=KDE&logoColor=white&labelColor=blue)](https://store.kde.org/p/2140417)
-[![GitHub](https://img.shields.io/badge/GitHub-Source%20Code-grey?style=for-the-badge&logo=GitHub&logoColor=white&labelColor=grey)](https://github.com/zeroxoneafour/polonium)
-
-[![wayland: supported](https://img.shields.io/badge/Wayland-Ready-blue?logo=kde)](https://community.kde.org/KWin/Wayland)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://makeapullrequest.com)
 
 </div>
 
@@ -27,9 +19,7 @@ The descendant of [autotile](https://github.com/zeroxoneafour/kwin-autotile).
 - Set layouts independently of desktop and screen
 - DBus integration to save layouts and configurations after logging out
 
-## fork changes
-
-This fork ([mj0x0/polonium](https://github.com/mj0x0/polonium)) adds, on top of upstream:
+## changes over upstream Polonium
 
 - **Mouse follows focus** — the cursor warps to the newly focused window once the tiles settle (`MouseFollowsFocus`, off by default; delay and effect-ignore knobs in the config)
 - **Fullscreen keeps your layout** — fullscreen windows keep their slot in the tree and return to it, instead of restructuring the whole layout on every round trip
@@ -40,6 +30,8 @@ This fork ([mj0x0/polonium](https://github.com/mj0x0/polonium)) adds, on top of 
 - **Per-desktop engines** — `EngineForDesktops`, e.g. `1:half, web:pager` (number = desktop position, anything else its name)
 - **Window rules** — `WindowRules` one-line JSON, per-app float and floating size, e.g. `[{"class": "vesktop", "float": true, "size": "1200x800"}]`
 - **Rules file** — `~/.config/poloniumrulesrc` (INI, `#` comments), read via plasmashell scripting and reloaded live (~1–2 s). Headers must be nested as `[rules][vesktop]` — flat `[vesktop]` sections are invisible to the loader. The sub-section name is a class regex (anchored unless `RawRegex`); `match=caption` makes it a caption regex, and explicit `class=`/`caption=` keys override the name (use them for regexes containing `]`). Keys: `float=true|false`, `size=WxH`. First matching section wins, in alphabetical section order; when any file section matches it is the whole rule and `WindowRules` is not consulted. Rule changes apply to newly opened windows (a new `float=true` also untiles already-open ones); without plasmashell the file layer is inert and `WindowRules` still works. The file can also pin engines per desktop in a flat `[desktops]` section, e.g. `1=scrolling` or `web=pager` (number = desktop position, anything else its name, matched like `EngineForDesktops`); a file entry beats `EngineForDesktops`, edits apply live to the affected desktops (even over a dbus/dialog override), removing an entry falls back to the kwinrc engine, and invalid entries are skipped with a warning.
+- **Scratchpad drawer** — `scratchpad=true` in a rules-file section marks floaters (password manager, scratch terminal) as drawer members: one unbound `Isotope: Toggle Scratchpad` shortcut shows and hides the set keep-above, launching a member or clicking its taskbar entry summons the drawer, and Plasma moving a member off all-desktops evicts it gracefully
+- **Settings in the rules file** — a flat `[settings]` section with `tilegap=` and `floatingsize=WxH`; file values win over kwinrc (`TileGap`, `FloatingWindowWidth/Height`), apply live on save, and their rows are gone from the System Settings page
 
 ## x11
 

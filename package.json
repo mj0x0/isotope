@@ -1,12 +1,12 @@
 {
-    "name": "polonium",
+    "name": "isotope",
     "version": "1.2.2",
     "description": "A tiling window manager for KWin",
     "main": "src/index.ts",
     "private": true,
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/zeroxoneafour/polonium.git"
+        "url": "git+https://github.com/mj0x0/isotope.git"
     },
     "keywords": [
         "kwin",
@@ -15,9 +15,9 @@
     "author": "Vaughan Milliman",
     "license": "GPL-3.0",
     "bugs": {
-        "url": "https://github.com/zeroxoneafour/polonium/issues"
+        "url": "https://github.com/mj0x0/isotope/issues"
     },
-    "homepage": "https://polonium.vaughanm.xyz",
+    "homepage": "https://github.com/mj0x0/isotope",
     "devDependencies": {
         "@typescript-eslint/eslint-plugin": "^8.59.4",
         "@typescript-eslint/parser": "^8.59.4",
